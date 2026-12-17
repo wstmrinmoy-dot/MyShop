@@ -1,1 +1,1 @@
-const API_BASE_URL = "http://localhost:5000";
+const API_BASE_URL = "https://myshop-production-d01a8871.up.railway.app";
