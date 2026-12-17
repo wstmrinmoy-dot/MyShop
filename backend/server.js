@@ -28,7 +28,7 @@ app.use(
 // CORS
 app.use(
   cors({
-    origin: "http://127.0.0.1:5501",
+    origin: "https://cooperative-eagerness-production-3ac1d677.up.railway.app",
   }),
 );
 
