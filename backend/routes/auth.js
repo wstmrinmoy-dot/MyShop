@@ -78,7 +78,7 @@ router.post("/login", async (req, res) => {
     console.log("LOGIN EMAIL FOUND:", !!user);
     console.log("PASSWORD RECEIVED:", typeof password === "string");
     const passwordMatch = await bcrypt.compare(password, user.password);
-
+    console.log("PASSWORD MATCH:", passwordMatch);
     if (!passwordMatch) {
       return res.status(401).json({
         message: "Invalid email or password",
