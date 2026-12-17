@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f1f3f6;
+        color: #222;
+      }
+
+      header {
+        background: #131921;
+        color: white;
+        padding: 18px 5%;
+      }
+
+      header h1 {
+        color: #ffb900;
+        margin: 0;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 600px;
+        background: white;
+        margin: 35px auto;
+        padding: 30px;
+        border-radius: 10px;
+      }
+
+      h2 {
+        margin-top: 0;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .payment {
+        background: #f1f8f4;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        background: #087b45;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #message {
+        text-align: center;
+        margin-top: 15px;
+      }
+
+      a {
+        color: #087b45;
+        text-decoration: none;
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <h1>MyShop</h1>
+    </header>
+
+    <div class="container">
+      <h2>Delivery Details</h2>
+
+      <form id="checkoutForm">
+        <label>Full Delivery Address</label>
+        <textarea
+          id="address"
+          placeholder="Enter your full address"
+          required
+        ></textarea>
+
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          id="phone"
+          placeholder="Enter your phone number"
+          pattern="[0-9]{10}"
+          maxlength="10"
+          required
+        />
+
+        <div class="payment">
+          <strong>Payment Method</strong>
+          <p>Cash on Delivery (COD)</p>
+          <p>You will pay when your order is delivered.</p>
+        </div>
+
+        <button type="submit" id="orderButton">Place Order</button>
+      </form>
+
+      <p id="message"></p>
+
+      <p><a href="cart.html">Back to Cart</a></p>
+    </div>
+
+    <script>
+      const form = document.getElementById("checkoutForm");
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const token = localStorage.getItem("myshopToken");
+        const message = document.getElementById("message");
+        const button = document.getElementById("orderButton");
+
+        if (!token) {
+          message.style.color = "red";
+          message.textContent = "Please login first.";
+          return;
+        }
+
+        const address = document.getElementById("address").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+
+        button.disabled = true;
+        message.textContent = "Placing your order...";
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/orders/place`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ address, phone }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Order failed");
+          }
+
+          message.style.color = "green";
+          message.textContent =
+            "Order placed successfully! Order ID: " + data.orderId;
+
+          form.reset();
+
+          setTimeout(() => {
+            window.location.href = "orders.html";
+          }, 2000);
+        } catch (error) {
+          message.style.color = "red";
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

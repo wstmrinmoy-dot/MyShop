@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f1f3f6;
+      }
+
+      header {
+        background: #131921;
+        color: white;
+        padding: 18px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      header h2 {
+        color: #ffb900;
+        margin: 0;
+      }
+
+      button {
+        padding: 10px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .logout {
+        background: #e63946;
+        color: white;
+      }
+
+      .container {
+        width: 94%;
+        max-width: 1100px;
+        margin: 30px auto;
+      }
+
+      .welcome,
+      .orders-box {
+        background: white;
+        padding: 22px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .order {
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 6px;
+      }
+
+      select {
+        padding: 9px;
+        margin: 8px 5px 8px 0;
+      }
+
+      .update {
+        background: #198754;
+        color: white;
+      }
+
+      #message {
+        color: #c0392b;
+      }
+
+      @media (max-width: 600px) {
+        header {
+          padding: 15px;
+        }
+
+        .container {
+          width: 95%;
+        }
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <h2>MyShop Admin</h2>
+      <button class="logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+      <div class="welcome">
+        <h2>Welcome to Admin Dashboard</h2>
+        <p>Manage your MyShop orders from here.</p>
+      </div>
+      <div class="orders-box">
+        <h2>Add New Product</h2>
+
+        <form id="productForm">
+          <input
+            type="text"
+            id="productName"
+            placeholder="Product Name"
+            required
+          />
+          <input
+            type="text"
+            id="productDescription"
+            placeholder="Description"
+          />
+          <input type="number" id="productPrice" placeholder="Price" required />
+          <input type="file" id="productImage" accept="image/*" />
+          <select id="productCategory" required>
+            <option value="">Select Category</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Fashion">Fashion</option>
+            <option value="Books">Books</option>
+            <option value="Home">Home</option>
+            <option value="Gifts">Gifts</option>
+          </select>
+          <input
+            type="number"
+            id="productStock"
+            placeholder="Stock"
+            value="0"
+          />
+
+          <button type="submit" class="update">Add Product</button>
+        </form>
+      </div>
+      <div class="orders-box">
+        <div class="orders-box">
+          <h2>Manage Products</h2>
+          <div id="productList">Loading products...</div>
+        </div>
+        <h2>All Customer Orders</h2>
+        <p id="message">Loading orders...</p>
+        <div id="orders"></div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("myshopToken");
+      const user = JSON.parse(localStorage.getItem("myshopUser") || "null");
+
+      function logout() {
+        localStorage.removeItem("myshopToken");
+        localStorage.removeItem("myshopUser");
+        window.location.href = "admin.html";
+      }
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      async function loadOrders() {
+        const message = document.getElementById("message");
+        const ordersDiv = document.getElementById("orders");
+
+        if (!token || !user || user.role !== "admin") {
+          message.textContent = "Please login as Admin first.";
+          setTimeout(() => {
+            window.location.href = "admin.html";
+          }, 1500);
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/admin/orders`, {
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          const responseText = await response.text();
+
+          let data = {};
+
+          try {
+            data = responseText ? JSON.parse(responseText) : {};
+          } catch {
+            throw new Error(
+              "Invalid response from server while loading orders",
+            );
+          }
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not load orders");
+          }
+
+          if (!Array.isArray(data)) {
+            throw new Error("Orders data format is incorrect");
+          }
+
+          message.textContent = "";
+
+          if (data.length === 0) {
+            message.textContent = "No orders found yet.";
+            return;
+          }
+
+          ordersDiv.innerHTML = data
+            .map(
+              (order) => `
+                      <div class="order">
+                          <h3>Order #${Number(order.id)}</h3>
+
+                          <p><strong>Customer:</strong>
+                              ${escapeHTML(order.customer_name)}
+                          </p>
+
+                          <p><strong>Email:</strong>
+                              ${escapeHTML(order.customer_email)}
+                          </p>
+
+                          <p><strong>Total:</strong>
+                              ₹${Number(order.total_amount).toFixed(2)}
+                          </p>
+
+                          <p><strong>Phone:</strong>
+                              ${escapeHTML(order.phone)}
+                          </p>
+
+                          <p><strong>Address:</strong>
+                              ${escapeHTML(order.address)}
+                          </p>
+
+                          <p><strong>Payment:</strong>
+                              ${escapeHTML(order.payment_method)}
+                          </p>
+
+                          <p><strong>Status:</strong>
+                              ${escapeHTML(order.status)}
+                          </p>
+
+                          <select id="status-${Number(order.id)}">
+                              ${[
+                                "Pending",
+                                "Confirmed",
+                                "Shipped",
+                                "Delivered",
+                                "Cancelled",
+                              ]
+                                .map(
+                                  (status) => `
+                                      <option value="${status}"
+                                          ${order.status === status ? "selected" : ""}>
+                                          ${status}
+                                      </option>
+                                  `,
+                                )
+                                .join("")}
+                          </select>
+
+                          <button class="update"
+                              onclick="updateStatus(${Number(order.id)})">
+                              Update Status
+                          </button>
+                      </div>
+                  `,
+            )
+            .join("");
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      }
+
+      async function updateStatus(orderId) {
+        const status = document.getElementById("status-" + orderId).value;
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/api/admin/orders/${orderId}/status`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify({ status }),
+            },
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Update failed");
+          }
+
+          alert("Order status updated successfully!");
+          loadOrders();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+      document
+        .getElementById("productForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const product = {
+            name: document.getElementById("productName").value,
+            description: document.getElementById("productDescription").value,
+            price: Number(document.getElementById("productPrice").value),
+            image: "",
+            category: document.getElementById("productCategory").value,
+            stock: Number(document.getElementById("productStock").value),
+          };
+
+          try {
+            const imageFile = document.getElementById("productImage").files[0];
+
+            if (imageFile) {
+              const formData = new FormData();
+              formData.append("image", imageFile);
+
+              const uploadResponse = await fetch(`${API_BASE_URL}/api/upload`, {
+                method: "POST",
+                headers: {
+                  Authorization: "Bearer " + token,
+                },
+                body: formData,
+              });
+
+              const uploadData = await uploadResponse.json();
+
+              if (!uploadResponse.ok) {
+                throw new Error(uploadData.message || "Image upload failed");
+              }
+
+              product.image = uploadData.image;
+            }
+            const response = await fetch(`${API_BASE_URL}/api/products`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify(product),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data.message || "Product could not be added");
+            }
+
+            alert("Product added successfully!");
+            document.getElementById("productForm").reset();
+          } catch (error) {
+            alert(error.message);
+          }
+        });
+      async function loadProducts() {
+        const productList = document.getElementById("productList");
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/products`);
+          const products = await response.json();
+
+          if (!response.ok) {
+            throw new Error("Could not load products");
+          }
+
+          if (products.length === 0) {
+            productList.textContent = "No products found.";
+            return;
+          }
+
+          productList.innerHTML = products
+            .map(
+              (product) => `
+            <div class="order">
+              <h3>${escapeHTML(product.name)}</h3>
+              ${
+                product.image
+                  ? `
+      <img
+       src="${API_BASE_URL}${product.image}"
+        alt="${escapeHTML(product.name)}"
+        style="width:120px;height:120px;object-fit:cover;border-radius:8px;"
+      />
+      `
+                  : ""
+              }
+              <p>Price: ₹${Number(product.price).toFixed(2)}</p>
+              <p>Category: ${escapeHTML(product.category)}</p>
+              <p>Stock: ${Number(product.stock)}</p>
+              <button onclick="editProduct(${Number(product.id)})">
+        Edit
+      </button>
+      <button onclick="deleteProduct(${Number(product.id)})"
+        style="background:#e63946;color:white;">
+        Delete
+      </button>
+            </div>
+          `,
+            )
+            .join("");
+        } catch (error) {
+          productList.textContent = error.message;
+        }
+      }
+
+      async function editProduct(productId) {
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/api/products/${productId}`,
+          );
+
+          const product = await response.json();
+
+          const name = prompt("Product Name:", product.name);
+          if (name === null) return;
+
+          const price = prompt("Product Price:", product.price);
+          if (price === null) return;
+
+          const category = prompt("Product Category:", product.category || "");
+          if (category === null) return;
+
+          const stock = prompt("Available Stock:", product.stock ?? 0);
+          if (stock === null) return;
+
+          if (
+            !name.trim() ||
+            !Number.isFinite(Number(price)) ||
+            Number(price) <= 0 ||
+            !Number.isInteger(Number(stock)) ||
+            Number(stock) < 0
+          ) {
+            alert("Invalid product details!");
+            return;
+          }
+
+          const updateResponse = await fetch(
+            `${API_BASE_URL}/api/products/${productId}`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+              },
+              body: JSON.stringify({
+                ...product,
+                name: name.trim(),
+                price: Number(price),
+                category: category.trim(),
+                stock: Number(stock),
+              }),
+            },
+          );
+
+          const data = await updateResponse.json();
+
+          if (!updateResponse.ok) {
+            throw new Error(data.message || "Update failed");
+          }
+
+          alert("Product updated successfully!");
+          loadProducts();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      async function deleteProduct(productId) {
+        if (!confirm("Are you sure you want to delete this product?")) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/api/products/${productId}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: "Bearer " + token,
+              },
+            },
+          );
+
+          const responseText = await response.text();
+
+          let data = {};
+
+          try {
+            data = responseText ? JSON.parse(responseText) : {};
+          } catch {
+            throw new Error(
+              "Server returned an invalid response. Please try again.",
+            );
+          }
+
+          if (!response.ok) {
+            throw new Error(data.message || "Delete failed");
+          }
+
+          alert(data.message || "Product deleted successfully!");
+          loadProducts();
+        } catch (error) {
+          alert(error.message || "Something went wrong");
+        }
+      }
+
+      // Load Admin Dashboard Data
+      loadProducts();
+      loadOrders();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f1f3f6;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 400px;
+        margin: 80px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px #ccc;
+      }
+
+      h2 {
+        text-align: center;
+        color: #131921;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #131921;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      #message {
+        text-align: center;
+        color: red;
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>MyShop Admin Login</h2>
+
+      <form id="adminLoginForm">
+        <input type="email" id="email" placeholder="Admin Email" required />
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Admin Password"
+          required
+        />
+
+        <button type="submit">Login as Admin</button>
+      </form>
+
+      <p id="message"></p>
+    </div>
+
+    <script>
+      document
+        .getElementById("adminLoginForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const message = document.getElementById("message");
+          message.style.color = "red";
+          message.textContent = "Please wait...";
+
+          try {
+            const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value,
+              }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data.message || "Login failed");
+            }
+
+            if (!data.user || data.user.role !== "admin") {
+              throw new Error("You are not an Admin!");
+            }
+
+            localStorage.setItem("myshopToken", data.token);
+            localStorage.setItem("myshopUser", JSON.stringify(data.user));
+
+            message.style.color = "green";
+            message.textContent = "Admin Login Successful!";
+
+            setTimeout(() => {
+              window.location.href = "admin-dashboard.html";
+            }, 1000);
+          } catch (error) {
+            message.textContent = error.message;
+          }
+        });
+    </script>
+  </body>
+</html>

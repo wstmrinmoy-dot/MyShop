@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyShop - Online Shopping</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        background: #f4f6f8;
+        color: #222;
+      }
+
+      header {
+        background: #131921;
+        color: white;
+        padding: 15px 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: bold;
+        color: #ffb900;
+      }
+
+      .search {
+        display: flex;
+        flex: 1;
+        max-width: 550px;
+      }
+
+      .search input {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        outline: none;
+      }
+
+      .search button {
+        padding: 12px 20px;
+        border: none;
+        background: #ffb900;
+        cursor: pointer;
+      }
+
+      nav {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      nav a {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+      }
+
+      .subnav {
+        background: #232f3e;
+        padding: 12px 5%;
+        color: white;
+      }
+
+      .hero {
+        margin: 20px auto;
+        width: 90%;
+        min-height: 250px;
+        padding: 45px;
+        border-radius: 10px;
+        background: linear-gradient(120deg, #075b43, #19a879);
+        color: white;
+        display: flex;
+        align-items: center;
+      }
+
+      .hero h1 {
+        font-size: 38px;
+        margin-bottom: 15px;
+      }
+
+      .hero p {
+        font-size: 17px;
+        margin-bottom: 20px;
+      }
+
+      .hero button {
+        padding: 12px 25px;
+        background: #ffb900;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .section {
+        width: 90%;
+        margin: 30px auto;
+      }
+
+      .section h2 {
+        margin-bottom: 20px;
+      }
+
+      .categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 15px;
+      }
+
+      .category {
+        background: white;
+        padding: 25px 10px;
+        text-align: center;
+        border-radius: 8px;
+        font-weight: bold;
+      }
+
+      .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 20px;
+      }
+
+      .product {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px #00000012;
+      }
+
+      .product-image {
+        height: 170px;
+        background: #edf0f2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        overflow: hidden;
+      }
+      .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .product h3 {
+        font-size: 17px;
+        margin-bottom: 10px;
+      }
+
+      .price {
+        color: #087b45;
+        font-size: 20px;
+        font-weight: bold;
+        margin-bottom: 12px;
+      }
+
+      .product button {
+        width: 100%;
+        padding: 10px;
+        background: #ffb900;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      #message {
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      footer {
+        background: #131921;
+        color: white;
+        text-align: center;
+        padding: 25px;
+        margin-top: 40px;
+      }
+
+      @media (max-width: 600px) {
+        header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .search {
+          max-width: none;
+        }
+
+        nav {
+          justify-content: center;
+        }
+
+        .hero {
+          padding: 30px 20px;
+        }
+
+        .hero h1 {
+          font-size: 28px;
+        }
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <div class="logo">MyShop</div>
+
+      <div class="search">
+        <input type="text" id="searchInput" placeholder="Search products..." />
+        <button onclick="searchProducts()">Search</button>
+      </div>
+
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="customer-dashboard.html" id="profileLink">Profile</a>
+        <a href="login.html" id="loginLink">Login</a>
+        <a href="register.html" id="registerLink">Register</a>
+        <a href="cart.html">Cart</a>
+      </nav>
+    </header>
+
+    <div class="subnav">
+      <button onclick="filterCategory('All')">All Categories</button>
+      <button onclick="filterCategory('Electronics')">Electronics</button>
+      <button onclick="filterCategory('Fashion')">Fashion</button>
+      <button onclick="filterCategory('Books')">Books</button>
+      <button onclick="filterCategory('Home')">Home</button>
+    </div>
+
+    <section class="hero">
+      <div>
+        <h1>Welcome to MyShop</h1>
+        <p>Everything you need, all in one place.</p>
+
+        <button
+          onclick="document.getElementById('productsSection').scrollIntoView()"
+        >
+          Shop Now
+        </button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Shop by Category</h2>
+
+      <div class="categories">
+        <div
+          class="category"
+          onclick="filterCategory('Electronics')"
+          style="cursor: pointer"
+        >
+          📱 Electronics
+        </div>
+
+        <div
+          class="category"
+          onclick="filterCategory('Fashion')"
+          style="cursor: pointer"
+        >
+          👕 Fashion
+        </div>
+
+        <div
+          class="category"
+          onclick="filterCategory('Books')"
+          style="cursor: pointer"
+        >
+          📚 Books
+        </div>
+
+        <div
+          class="category"
+          onclick="filterCategory('Home')"
+          style="cursor: pointer"
+        >
+          🏠 Home
+        </div>
+
+        <div
+          class="category"
+          onclick="filterCategory('Gifts')"
+          style="cursor: pointer"
+        >
+          🎁 Gifts
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="productsSection">
+      <h2>Our Products</h2>
+
+      <div class="products" id="productList">
+        <p id="message">Loading products...</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 MyShop. All Rights Reserved.</p>
+      <p>Payment Method: Cash on Delivery</p>
+    </footer>
+
+    <script>
+      console.log("MYSHOP INDEX SCRIPT RUNNING");
+
+      // Profile Navigation
+      const token = localStorage.getItem("myshopToken");
+
+      const profileLink = document.getElementById("profileLink");
+      const loginLink = document.getElementById("loginLink");
+      const registerLink = document.getElementById("registerLink");
+
+      if (token) {
+        profileLink.style.display = "inline";
+        loginLink.style.display = "none";
+        registerLink.style.display = "none";
+      } else {
+        profileLink.style.display = "none";
+        loginLink.style.display = "inline";
+        registerLink.style.display = "inline";
+      }
+
+      let allProducts = [];
+
+      // Load Products
+      async function loadProducts() {
+        const productList = document.getElementById("productList");
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/products`);
+
+          if (!response.ok) {
+            throw new Error("Could not load products");
+          }
+
+          allProducts = await response.json();
+
+          if (!Array.isArray(allProducts)) {
+            throw new Error("Invalid product data");
+          }
+
+          displayProducts(allProducts);
+        } catch (error) {
+          console.error("Product loading error:", error);
+
+          productList.innerHTML =
+            "<p id='message'>Unable to connect to MyShop Server. Please try again.</p>";
+        }
+      }
+
+      // Display Products
+      function displayProducts(products) {
+        const productList = document.getElementById("productList");
+
+        if (products.length === 0) {
+          productList.innerHTML =
+            "<p id='message'>No products available yet.</p>";
+          return;
+        }
+
+        productList.innerHTML = products
+          .map(
+            (product) => `
+                <div class="product">
+
+                    <div class="product-image">
+                        ${
+                          product.image
+                            ? `<img
+                                    onclick="showImage(this.src)"
+                                    style="cursor:zoom-in;"
+                                   src="${API_BASE_URL}${escapeHTML(product.image)}"
+                                    alt="${escapeHTML(product.name)}"
+                                >`
+                            : "🛍️"
+                        }
+                    </div>
+
+                    <h3>${escapeHTML(product.name)}</h3>
+
+                    <p class="price">
+                        ₹${Number(product.price).toFixed(2)}
+                    </p>
+
+                    <button onclick="addToCart(${Number(product.id)})">
+                        Add to Cart
+                    </button>
+
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      // Escape HTML
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      // Search Products
+      function searchProducts() {
+        const query = document
+          .getElementById("searchInput")
+          .value.toLowerCase()
+          .trim();
+
+        const filtered = allProducts.filter((product) =>
+          String(product.name).toLowerCase().includes(query),
+        );
+
+        displayProducts(filtered);
+      }
+
+      // Category Filter
+      window.filterCategory = function (category) {
+        if (category === "All") {
+          displayProducts(allProducts);
+        } else {
+          const filtered = allProducts.filter(
+            (product) =>
+              String(product.category).trim().toLowerCase() ===
+              category.trim().toLowerCase(),
+          );
+
+          displayProducts(filtered);
+        }
+
+        document.getElementById("productsSection").scrollIntoView({
+          behavior: "smooth",
+        });
+      };
+
+      // Add to Cart
+      async function addToCart(productId) {
+        const token = localStorage.getItem("myshopToken");
+
+        if (!token) {
+          alert("Please login first.");
+          window.location.href = "login.html";
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/cart/add`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              product_id: productId,
+              quantity: 1,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not add product");
+          }
+
+          alert("Product added to cart successfully!");
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+      // Show Large Image
+      function showImage(imageSrc) {
+        const imageWindow = window.open("", "_blank");
+
+        if (!imageWindow) {
+          alert("Please allow pop-ups for MyShop.");
+          return;
+        }
+
+        imageWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>MyShop Product Image</title>
+                </head>
+                <body style="margin:0;background:#222;display:flex;justify-content:center;align-items:center;min-height:100vh;">
+                    <img src="${imageSrc}" style="max-width:95%;max-height:95vh;object-fit:contain;">
+                </body>
+                </html>
+            `);
+
+        imageWindow.document.close();
+      }
+
+      // Start
+      loadProducts();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Details - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f1f3f6;
+        color: #222;
+      }
+
+      header {
+        background: #131921;
+        color: white;
+        padding: 18px 5%;
+      }
+
+      header h1 {
+        color: #ffb900;
+        margin: 0;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 800px;
+        margin: 30px auto;
+      }
+
+      .card {
+        background: white;
+        padding: 22px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .item {
+        border-bottom: 1px solid #ddd;
+        padding: 15px 0;
+      }
+
+      .item:last-child {
+        border-bottom: none;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 7px 12px;
+        background: #fff2c2;
+        border-radius: 5px;
+        font-weight: bold;
+      }
+
+      #message {
+        background: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      a {
+        color: #087b45;
+        text-decoration: none;
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <h1>MyShop</h1>
+    </header>
+
+    <div class="container">
+      <h2>Order Details</h2>
+
+      <div id="orderDetails">
+        <p id="message">Loading order details...</p>
+      </div>
+
+      <a href="orders.html">← Back to My Orders</a>
+    </div>
+
+    <script>
+      async function loadOrderDetails() {
+        const token = localStorage.getItem("myshopToken");
+        const orderDetails = document.getElementById("orderDetails");
+
+        if (!token) {
+          orderDetails.innerHTML = "<p id='message'>Please login first.</p>";
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get("id");
+
+        if (!orderId || !/^\d+$/.test(orderId)) {
+          orderDetails.innerHTML = "<p id='message'>Invalid order ID.</p>";
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/api/orders/` + orderId,
+            {
+              headers: {
+                Authorization: "Bearer " + token,
+              },
+            },
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not load order");
+          }
+
+          const order = data.order;
+
+          orderDetails.innerHTML = `
+                    <div class="card">
+                        <h3>Order #${Number(order.id)}</h3>
+                        <p><strong>Total:</strong> ₹${Number(order.total_amount).toFixed(2)}</p>
+                        <p><strong>Payment:</strong> ${escapeHTML(order.payment_method)}</p>
+                        <p><strong>Status:</strong>
+                            <span class="status">${escapeHTML(order.status)}</span>
+                        </p>
+                        <p><strong>Delivery Address:</strong> ${escapeHTML(order.address)}</p>
+                        <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
+                        <p><strong>Date:</strong> ${escapeHTML(order.created_at)}</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Ordered Products</h3>
+
+                        ${data.items
+                          .map(
+                            (item) => `
+                            <div class="item">
+                                <h4>${escapeHTML(item.name)}</h4>
+                                <p>Quantity: ${Number(item.quantity)}</p>
+                                <p>Price: ₹${Number(item.price).toFixed(2)}</p>
+                            </div>
+                        `,
+                          )
+                          .join("")}
+                    </div>
+                `;
+        } catch (error) {
+          orderDetails.innerHTML =
+            "<p id='message'>" + escapeHTML(error.message) + "</p>";
+        }
+      }
+
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      loadOrderDetails();
+    </script>
+  </body>
+</html>

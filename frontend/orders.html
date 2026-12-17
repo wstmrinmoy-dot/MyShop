@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Orders - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f1f3f6;
+      }
+
+      header {
+        background: #131921;
+        color: white;
+        padding: 18px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      header h1 {
+        color: #ffb900;
+        margin: 0;
+      }
+
+      header a {
+        color: white;
+        text-decoration: none;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 900px;
+        margin: 30px auto;
+      }
+
+      .order {
+        background: white;
+        padding: 20px;
+        margin-bottom: 18px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px #00000010;
+      }
+
+      .order h3 {
+        margin-top: 0;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 5px;
+        background: #fff2c2;
+        font-weight: bold;
+      }
+
+      #message {
+        background: white;
+        padding: 20px;
+        text-align: center;
+        border-radius: 8px;
+      }
+      .cancel-btn {
+        background: #e63946;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+      .tracking {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 22px;
+        padding: 15px 0;
+        border-top: 1px solid #ddd;
+      }
+
+      .track-step {
+        text-align: center;
+        flex: 1;
+        color: #999;
+        font-size: 13px;
+      }
+
+      .track-step .circle {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #ddd;
+        margin: 0 auto 8px;
+        line-height: 28px;
+        color: white;
+        font-weight: bold;
+      }
+
+      .track-step.active {
+        color: #198754;
+        font-weight: bold;
+      }
+
+      .track-step.active .circle {
+        background: #198754;
+      }
+
+      @media (max-width: 500px) {
+        .track-step {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>MyShop</h1>
+      <a href="index.html">Home</a>
+    </header>
+
+    <div class="container">
+      <h2>My Orders</h2>
+
+      <div id="orderList">
+        <p id="message">Loading orders...</p>
+      </div>
+    </div>
+
+    <script>
+      async function loadOrders() {
+        const token = localStorage.getItem("myshopToken");
+        const orderList = document.getElementById("orderList");
+
+        if (!token) {
+          orderList.innerHTML =
+            "<p id='message'>Please login to view your orders.</p>";
+          return;
+        }
+
+        try {
+          const response = await fetch(`$DIL0/api/orders/my-orders`, {
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          const orders = await response.json();
+
+          if (!response.ok) {
+            throw new Error(orders.message || "Failed to load orders");
+          }
+
+          if (orders.length === 0) {
+            orderList.innerHTML =
+              "<p id='message'>You have not placed any orders yet.</p>";
+            return;
+          }
+
+          orderList.innerHTML = orders
+            .map(
+              (order) => `
+                    <div class="order">
+                        <h3>Order #${Number(order.id)}</h3>
+                        <p>Total Amount: ₹${Number(order.total_amount).toFixed(2)}</p>
+                        <p>Payment: ${escapeHTML(order.payment_method)}</p>
+                        <p>Phone: ${escapeHTML(order.phone)}</p>
+                        <p>Address: ${escapeHTML(order.address)}</p>
+                        <p>Status:
+                            <span class="status">
+                                ${escapeHTML(order.status)}
+                            </span>
+                        </p>
+                        <p>Date: ${escapeHTML(order.created_at)}</p>
+                        <div class="tracking">
+  ${["Pending", "Confirmed", "Shipped", "Delivered"]
+    .map((step, index) => {
+      const statusOrder = ["Pending", "Confirmed", "Shipped", "Delivered"];
+      const currentIndex = statusOrder.indexOf(order.status);
+
+      return `
+        <div class="track-step ${index <= currentIndex ? "active" : ""}">
+          <div class="circle">${index <= currentIndex ? "✓" : index + 1}</div>
+          ${step}
+        </div>
+      `;
+    })
+    .join("")}
+</div>
+                        <a href="order-details.html?id=${Number(order.id)}">
+                            View Details
+                        </a>
+                        ${
+                          order.status === "Pending"
+                            ? `<button class="cancel-btn" onclick="cancelOrder(${Number(order.id)})">
+        Cancel Order
+       </button>`
+                            : ""
+                        }
+                    </div>
+                `,
+            )
+            .join("");
+        } catch (error) {
+          orderList.innerHTML =
+            "<p id='message'>" + escapeHTML(error.message) + "</p>";
+        }
+      }
+      async function cancelOrder(orderId) {
+        const confirmCancel = confirm(
+          "Are you sure you want to cancel this order?",
+        );
+
+        if (!confirmCancel) return;
+
+        const token = localStorage.getItem("myshopToken");
+
+        try {
+          const response = await fetch(`$DIL0/api/orders/$DIL1/cancel`, {
+            method: "PUT",
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+          console.log("Cancel API Status:", response.status);
+          console.log("Cancel API Response:", await response.clone().text());
+          const responseText = await response.text();
+          console.log("STATUS:", response.status);
+          console.log("RESPONSE:", responseText);
+          const data = JSON.parse(responseText);
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not cancel order");
+          }
+
+          alert("Order cancelled successfully!");
+          loadOrders();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+      function escapeHTML(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (char) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[char],
+        );
+      }
+
+      loadOrders();
+    </script>
+    <script src="config.js"></script>
+  </body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f4f6f8;
+      }
+
+      header {
+        background: #198754;
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .container {
+        max-width: 500px;
+        margin: 30px auto;
+        padding: 25px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 12px #ddd;
+      }
+
+      h2 {
+        text-align: center;
+        color: #198754;
+      }
+
+      label {
+        display: block;
+        margin-top: 15px;
+        font-weight: bold;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        margin-top: 7px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      button {
+        width: 100%;
+        padding: 13px;
+        margin-top: 20px;
+        background: #198754;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <h1>MyShop</h1>
+      <p>My Profile</p>
+    </header>
+
+    <div class="container">
+      <h2>Customer Profile</h2>
+
+      <label>Name</label>
+      <input type="text" id="name" placeholder="Enter your name" />
+
+      <label>Email</label>
+      <input type="email" id="email" placeholder="Enter your email" disabled />
+
+      <label>Phone Number</label>
+      <input type="tel" id="phone" placeholder="Enter phone number" />
+
+      <label>Delivery Address</label>
+      <textarea
+        id="address"
+        rows="4"
+        placeholder="Enter delivery address"
+      ></textarea>
+
+      <button onclick="saveProfile()">Save Profile</button>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("myshopToken");
+      const user = JSON.parse(localStorage.getItem("myshopUser") || "null");
+
+      if (!token || !user) {
+        alert("Please login first!");
+        window.location.href = "login.html";
+      }
+
+      async function loadProfile() {
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/profile`, {
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Failed to load profile");
+          }
+
+          document.getElementById("name").value = data.name || "";
+          document.getElementById("email").value = data.email || "";
+          document.getElementById("phone").value = data.phone || "";
+          document.getElementById("address").value = data.address || "";
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      async function saveProfile() {
+        const name = document.getElementById("name").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const address = document.getElementById("address").value.trim();
+
+        if (!name || !phone || !address) {
+          alert("Please fill all fields!");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/profile`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({ name, phone, address }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Profile update failed");
+          }
+
+          user.name = name;
+          localStorage.setItem("myshopUser", JSON.stringify(user));
+
+          alert("Profile saved successfully!");
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      if (token && user) {
+        loadProfile();
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Dashboard - MyShop</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f4f6f8;
+      }
+
+      header {
+        background: #198754;
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 20px;
+      }
+
+      .welcome {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 3px 10px #ddd;
+      }
+
+      .card h3 {
+        color: #198754;
+      }
+
+      button {
+        padding: 12px 20px;
+        background: #198754;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .logout {
+        background: #dc3545;
+      }
+    </style>
+    <script src="config.js"></script>
+  </head>
+
+  <body>
+    <header>
+      <h1>MyShop</h1>
+      <p>Customer Dashboard</p>
+    </header>
+
+    <div class="container">
+      <div class="welcome">
+        <h2 id="welcomeName">Welcome!</h2>
+        <p>Manage your account and orders from here.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>My Profile</h3>
+          <p>View and update your personal information.</p>
+          <button onclick="location.href = 'profile.html'">Open Profile</button>
+        </div>
+
+        <div class="card">
+          <h3>My Orders</h3>
+          <p>View your previous orders.</p>
+          <button onclick="location.href = 'orders.html'">View Orders</button>
+        </div>
+
+        <div class="card">
+          <h3>Shop Now</h3>
+          <p>Explore products available in MyShop.</p>
+          <button onclick="location.href = 'index.html'">
+            Explore Products
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>Logout</h3>
+          <p>Sign out from your account.</p>
+          <button class="logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const token = localStorage.getItem("myshopToken");
+      const user = JSON.parse(localStorage.getItem("myshopUser") || "null");
+
+      if (!token || !user) {
+        alert("Please login first!");
+        location.href = "login.html";
+      } else {
+        document.getElementById("welcomeName").textContent =
+          "Welcome, " + user.name + "!";
+      }
+
+      function logout() {
+        if (confirm("Are you sure you want to logout?")) {
+          localStorage.removeItem("myshopToken");
+          localStorage.removeItem("myshopUser");
+          location.href = "login.html";
+        }
+      }
+    </script>
+  </body>
+</html>
