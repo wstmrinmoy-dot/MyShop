@@ -5,8 +5,16 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 
-require("./database");
+// Database
+const db = require("./database");
 
+// Production Database User Count Check
+console.log(
+  "USER COUNTS:",
+  db.prepare("SELECT role, COUNT(*) AS count FROM users GROUP BY role").all(),
+);
+
+// Routes
 const productsRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
 const cartRoutes = require("./routes/cart");
