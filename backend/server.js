@@ -4,17 +4,10 @@ const helmet = require("helmet");
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 
-// Database
 const db = require("./database");
 
-// Production Database User Count Check
-console.log(
-  "USER COUNTS:",
-  db.prepare("SELECT role, COUNT(*) AS count FROM users GROUP BY role").all(),
-);
-
-// Routes
 const productsRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
 const cartRoutes = require("./routes/cart");
@@ -25,7 +18,6 @@ const profileRoutes = require("./routes/profile");
 
 const app = express();
 
-// Security Headers
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
@@ -33,18 +25,15 @@ app.use(
   }),
 );
 
-// CORS
 app.use(
   cors({
     origin: "https://cooperative-eagerness-production-3ac1d677.up.railway.app",
   }),
 );
 
-// Body Parser
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Upload Images
 app.use(
   "/uploads",
   (req, res, next) => {
@@ -54,12 +43,8 @@ app.use(
   express.static(process.env.UPLOAD_DIR || path.join(__dirname, "uploads")),
 );
 
-// Upload API
 app.use("/api/upload", uploadRoutes);
 
-console.log("UPLOAD ROUTE REGISTERED");
-
-// Home Route
 app.get("/", (req, res) => {
   res.json({
     message: "Welcome to MyShop Backend!",
@@ -67,7 +52,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// API Routes
 app.use("/api/products", productsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/cart", cartRoutes);
@@ -75,9 +59,54 @@ app.use("/api/orders", ordersRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/admin", adminRoutes);
 
-// Start Server
-const PORT = process.env.PORT || 5000;
+// Initial Admin Account Creation
+async function startServer() {
+  try {
+    const name = process.env.ADMIN_NAME;
+    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const password = process.env.ADMIN_PASSWORD;
 
-app.listen(PORT, () => {
-  console.log(`MyShop Server running at http://localhost:${PORT}`);
-});
+    if (name && email && password) {
+      const existingAdmin = db
+        .prepare("SELECT id FROM users WHERE role = 'admin'")
+        .get();
+
+      if (existingAdmin) {
+        console.log("Admin account already exists.");
+      } else {
+        const existingUser = db
+          .prepare("SELECT id FROM users WHERE email = ?")
+          .get(email);
+
+        if (existingUser) {
+          console.log("Admin email already belongs to another account.");
+        } else if (password.length < 8) {
+          console.log("Admin password must be at least 8 characters.");
+        } else {
+          const hashedPassword = await bcrypt.hash(password, 12);
+
+          db.prepare(
+            `
+            INSERT INTO users (name, email, password, role)
+            VALUES (?, ?, ?, 'admin')
+          `,
+          ).run(name.trim(), email, hashedPassword);
+
+          console.log("Initial Admin created successfully.");
+        }
+      }
+    } else {
+      console.log("Admin creation variables are not configured.");
+    }
+  } catch (error) {
+    console.error("Admin setup error:", error.message);
+  }
+
+  const PORT = process.env.PORT || 5000;
+
+  app.listen(PORT, () => {
+    console.log(`MyShop Server running at http://localhost:${PORT}`);
+  });
+}
+
+startServer();
