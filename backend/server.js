@@ -60,63 +60,43 @@ app.use("/api/profile", profileRoutes);
 app.use("/api/admin", adminRoutes);
 
 // Initial Admin Account Setup
+
 async function startServer() {
   try {
-    const name = process.env.ADMIN_NAME?.trim();
-    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-    const password = process.env.ADMIN_PASSWORD;
+    const resetEmail = process.env.RESET_ADMIN_EMAIL?.trim().toLowerCase();
+    const newPassword = process.env.RESET_ADMIN_PASSWORD;
 
-    if (name && email && password) {
-      const existingAdmin = db
-        .prepare("SELECT id FROM users WHERE role = 'admin'")
-        .get();
-
-      if (existingAdmin) {
-        console.log("Admin account already exists.");
-      } else if (password.length < 8) {
-        console.log("Admin password must be at least 8 characters.");
+    if (resetEmail && newPassword) {
+      if (newPassword.length < 8) {
+        console.log("Reset password must be at least 8 characters.");
       } else {
-        const existingUser = db
-          .prepare("SELECT id FROM users WHERE email = ?")
-          .get(email);
+        const user = db
+          .prepare("SELECT id FROM users WHERE email = ? AND role = 'admin'")
+          .get(resetEmail);
 
-        if (existingUser) {
+        if (user) {
+          const hashedPassword = await bcrypt.hash(newPassword, 12);
+
           db.prepare(
-            `
-            UPDATE users
-            SET role = 'admin'
-            WHERE id = ?
-          `,
-          ).run(existingUser.id);
+            "UPDATE users SET password = ? WHERE id = ? AND role = 'admin'",
+          ).run(hashedPassword, user.id);
 
-          console.log(
-            "Existing customer account promoted to Admin successfully.",
-          );
+          console.log("Admin password reset successfully.");
         } else {
-          const hashedPassword = await bcrypt.hash(password, 12);
-
-          db.prepare(
-            `
-            INSERT INTO users (name, email, password, role)
-            VALUES (?, ?, ?, 'admin')
-          `,
-          ).run(name, email, hashedPassword);
-
-          console.log("Initial Admin created successfully.");
+          console.log("Matching Admin account not found.");
         }
       }
-    } else {
-      console.log("Admin creation variables are not configured.");
     }
+
+    const PORT = process.env.PORT || 5000;
+
+    app.listen(PORT, () => {
+      console.log(`MyShop Server running at http://localhost:${PORT}`);
+    });
   } catch (error) {
-    console.error("Admin setup error:", error.message);
+    console.error("Server setup error:", error.message);
+    process.exit(1);
   }
-
-  const PORT = process.env.PORT || 5000;
-
-  app.listen(PORT, () => {
-    console.log(`MyShop Server running at http://localhost:${PORT}`);
-  });
 }
 
 startServer();
