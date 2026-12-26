@@ -65,6 +65,10 @@ async function startServer() {
   try {
     const resetEmail = process.env.RESET_ADMIN_EMAIL?.trim().toLowerCase();
     const newPassword = process.env.RESET_ADMIN_PASSWORD;
+    console.log("RESET CHECK:", {
+      emailPresent: Boolean(resetEmail),
+      passwordPresent: Boolean(newPassword),
+    });
 
     if (resetEmail && newPassword) {
       if (newPassword.length < 8) {
