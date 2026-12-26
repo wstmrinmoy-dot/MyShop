@@ -118,14 +118,21 @@
           />
           <input type="number" id="productPrice" placeholder="Price" required />
           <input type="file" id="productImage" accept="image/*" />
+
           <select id="productCategory" required>
             <option value="">Select Category</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Fashion">Fashion</option>
-            <option value="Books">Books</option>
-            <option value="Home">Home</option>
-            <option value="Gifts">Gifts</option>
+            <option value="Grocery">🛒 Grocery</option>
+            <option value="Cosmetic">💄 Cosmetic</option>
+            <option value="Electronic">📱 Electronic</option>
+            <option value="Sanitary">🚿 Sanitary</option>
+            <option value="Fashion">👕 Fashion</option>
+            <option value="Shoes">👟 Shoes</option>
+            <option value="Education">📚 Education</option>
+            <option value="Medicine">💊 Medicine</option>
+            <option value="Gift">🎁 Gift</option>
+            <option value="Vegetable">🥦 Vegetable</option>
           </select>
+
           <input
             type="number"
             id="productStock"
@@ -434,7 +441,35 @@
           const price = prompt("Product Price:", product.price);
           if (price === null) return;
 
-          const category = prompt("Product Category:", product.category || "");
+          const categories = [
+            "Grocery",
+            "Cosmetic",
+            "Electronic",
+            "Sanitary",
+            "Fashion",
+            "Shoes",
+            "Education",
+            "Medicine",
+            "Gift",
+            "Vegetable",
+          ];
+
+          const categoryChoice = prompt(
+            "Select Category:\n" + categories.join("\n"),
+            product.category || "Grocery",
+          );
+
+          if (categoryChoice === null) return;
+
+          const category = categories.find(
+            (item) =>
+              item.toLowerCase() === categoryChoice.trim().toLowerCase(),
+          );
+
+          if (!category) {
+            alert("Invalid category!");
+            return;
+          }
           if (category === null) return;
 
           const stock = prompt("Available Stock:", product.stock ?? 0);
