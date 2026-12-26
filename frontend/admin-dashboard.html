@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard - MyShop</title>
+    <script src="config.js"></script>
 
     <style>
       * {
@@ -14,6 +15,7 @@
       body {
         margin: 0;
         background: #f1f3f6;
+        color: #222;
       }
 
       header {
@@ -23,6 +25,8 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
       }
 
       header h2 {
@@ -32,62 +36,184 @@
 
       button {
         padding: 10px 15px;
-        border: none;
+        border: 0;
         border-radius: 5px;
         cursor: pointer;
+        font-weight: 600;
       }
 
-      .logout {
+      .logout,
+      .danger {
         background: #e63946;
         color: white;
       }
 
       .container {
         width: 94%;
-        max-width: 1100px;
-        margin: 30px auto;
+        max-width: 1150px;
+        margin: 25px auto;
       }
 
       .welcome,
-      .orders-box {
+      .panel {
         background: white;
         padding: 22px;
-        border-radius: 8px;
+        border-radius: 9px;
         margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       }
 
-      .order {
-        border: 1px solid #ddd;
-        padding: 15px;
-        margin: 15px 0;
-        border-radius: 6px;
+      .welcome h2,
+      .panel h2 {
+        margin-top: 0;
       }
 
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 16px 0 22px;
+      }
+
+      .nav a {
+        text-decoration: none;
+        color: white;
+        background: #26384a;
+        padding: 10px 13px;
+        border-radius: 5px;
+        font-size: 14px;
+      }
+
+      .nav a:hover {
+        background: #40566c;
+      }
+
+      .panel {
+        scroll-margin-top: 15px;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      input,
       select {
-        padding: 9px;
-        margin: 8px 5px 8px 0;
+        width: 100%;
+        min-width: 0;
+        padding: 11px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin: 4px 0;
+        background: white;
       }
 
+      input[type="file"] {
+        padding: 8px;
+      }
+
+      .primary,
       .update {
         background: #198754;
         color: white;
       }
 
-      #message {
-        color: #c0392b;
+      .secondary {
+        background: #26384a;
+        color: white;
       }
 
-      @media (max-width: 600px) {
+      .search {
+        max-width: 420px;
+        margin: 8px 0 15px;
+      }
+
+      .item-card {
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin: 12px 0;
+        border-radius: 7px;
+        background: white;
+      }
+
+      .item-card h3 {
+        margin: 0 0 10px;
+      }
+
+      .item-card p {
+        margin: 7px 0;
+        overflow-wrap: anywhere;
+      }
+
+      .product-image {
+        width: 115px;
+        height: 115px;
+        object-fit: cover;
+        border-radius: 7px;
+        display: block;
+        margin: 10px 0;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .status-select {
+        max-width: 190px;
+      }
+
+      .status-label {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: #edf0f3;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .empty,
+      #message {
+        color: #555;
+      }
+
+      .error {
+        color: #c0392b !important;
+      }
+
+      .count {
+        color: #666;
+        font-size: 14px;
+      }
+
+      @media (max-width: 650px) {
         header {
           padding: 15px;
         }
 
         .container {
           width: 95%;
+          margin: 15px auto;
+        }
+
+        .welcome,
+        .panel {
+          padding: 16px;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .nav a {
+          flex: 1 1 42%;
+          text-align: center;
         }
       }
     </style>
-    <script src="config.js"></script>
   </head>
 
   <body>
@@ -96,73 +222,174 @@
       <button class="logout" onclick="logout()">Logout</button>
     </header>
 
-    <div class="container">
-      <div class="welcome">
+    <main class="container">
+      <section class="welcome">
         <h2>Welcome to Admin Dashboard</h2>
-        <p>Manage your MyShop orders from here.</p>
-      </div>
-      <div class="orders-box">
-        <h2>Add New Product</h2>
+        <p>Manage products and customer orders from separate sections.</p>
+
+        <nav class="nav">
+          <a href="#add-product">Add Product</a>
+          <a href="#manage-products">Manage Products</a>
+          <a href="#pending-orders">Pending Orders</a>
+          <a href="#order-history">Order History</a>
+          <a href="#cancelled-orders">Cancelled Orders</a>
+        </nav>
+      </section>
+
+      <!-- ADD PRODUCT -->
+
+      <section class="panel" id="add-product">
+        <h2>1. Add New Product</h2>
 
         <form id="productForm">
-          <input
-            type="text"
-            id="productName"
-            placeholder="Product Name"
-            required
-          />
-          <input
-            type="text"
-            id="productDescription"
-            placeholder="Description"
-          />
-          <input type="number" id="productPrice" placeholder="Price" required />
-          <input type="file" id="productImage" accept="image/*" />
+          <div class="form-grid">
+            <input
+              type="text"
+              id="productName"
+              placeholder="Product Name"
+              required
+            />
 
-          <select id="productCategory" required>
-            <option value="">Select Category</option>
-            <option value="Grocery">🛒 Grocery</option>
-            <option value="Cosmetic">💄 Cosmetic</option>
-            <option value="Electronic">📱 Electronic</option>
-            <option value="Sanitary">🚿 Sanitary</option>
-            <option value="Fashion">👕 Fashion</option>
-            <option value="Shoes">👟 Shoes</option>
-            <option value="Education">📚 Education</option>
-            <option value="Medicine">💊 Medicine</option>
-            <option value="Gift">🎁 Gift</option>
-            <option value="Vegetable">🥦 Vegetable</option>
-          </select>
+            <input
+              type="text"
+              id="productDescription"
+              placeholder="Description"
+            />
 
-          <input
-            type="number"
-            id="productStock"
-            placeholder="Stock"
-            value="0"
-          />
+            <input
+              type="number"
+              id="productPrice"
+              placeholder="Price"
+              min="0.01"
+              step="0.01"
+              required
+            />
 
-          <button type="submit" class="update">Add Product</button>
+            <input type="file" id="productImage" accept="image/*" />
+
+            <select id="productCategory" required>
+              <option value="">Select Category</option>
+              <option value="Grocery">🛒 Grocery</option>
+              <option value="Cosmetic">💄 Cosmetic</option>
+              <option value="Electronic">📱 Electronic</option>
+              <option value="Sanitary">🚿 Sanitary</option>
+              <option value="Fashion">👕 Fashion</option>
+              <option value="Shoes">👟 Shoes</option>
+              <option value="Education">📚 Education</option>
+              <option value="Medicine">💊 Medicine</option>
+              <option value="Gift">🎁 Gift</option>
+              <option value="Vegetable">🥦 Vegetable</option>
+            </select>
+
+            <input
+              type="number"
+              id="productStock"
+              placeholder="Stock"
+              min="0"
+              step="1"
+              value="0"
+              required
+            />
+          </div>
+
+          <div class="button-row">
+            <button type="submit" class="primary">Add Product</button>
+          </div>
         </form>
-      </div>
-      <div class="orders-box">
-        <div class="orders-box">
-          <h2>Manage Products</h2>
-          <div id="productList">Loading products...</div>
-        </div>
-        <h2>All Customer Orders</h2>
-        <p id="message">Loading orders...</p>
-        <div id="orders"></div>
-      </div>
-    </div>
+      </section>
+
+      <!-- MANAGE PRODUCTS -->
+
+      <section class="panel" id="manage-products">
+        <h2>2. Manage Products</h2>
+
+        <input
+          class="search"
+          id="productSearch"
+          type="search"
+          placeholder="Search product by name or category..."
+        />
+
+        <p class="count" id="productCount"></p>
+
+        <div id="productList">Loading products...</div>
+      </section>
+
+      <!-- PENDING ORDERS -->
+
+      <section class="panel" id="pending-orders">
+        <h2>3. Pending Orders</h2>
+
+        <p class="count">
+          Pending, Confirmed and Shipped orders appear here. Delivered orders
+          move to Order History.
+        </p>
+
+        <input
+          class="search"
+          id="pendingSearch"
+          type="search"
+          placeholder="Search pending orders by order ID or customer..."
+        />
+
+        <p id="pendingMessage" class="empty">Loading pending orders...</p>
+
+        <div id="pendingList"></div>
+      </section>
+
+      <!-- ORDER HISTORY -->
+
+      <section class="panel" id="order-history">
+        <h2>4. Order History — Delivered Orders</h2>
+
+        <p class="count">Orders marked Delivered will appear here.</p>
+
+        <input
+          class="search"
+          id="historySearch"
+          type="search"
+          placeholder="Search history by order ID or customer..."
+        />
+
+        <p id="historyMessage" class="empty">Loading delivered orders...</p>
+
+        <div id="historyList"></div>
+      </section>
+
+      <!-- CANCELLED ORDERS -->
+
+      <section class="panel" id="cancelled-orders">
+        <h2>5. Cancelled Orders</h2>
+
+        <input
+          class="search"
+          id="cancelledSearch"
+          type="search"
+          placeholder="Search cancelled orders..."
+        />
+
+        <p id="cancelledMessage" class="empty">Loading cancelled orders...</p>
+
+        <div id="cancelledList"></div>
+      </section>
+    </main>
 
     <script>
       const token = localStorage.getItem("myshopToken");
       const user = JSON.parse(localStorage.getItem("myshopUser") || "null");
+
+      let allProducts = [];
+      let allOrders = [];
+
+      // LOGOUT
 
       function logout() {
         localStorage.removeItem("myshopToken");
         localStorage.removeItem("myshopUser");
         window.location.href = "admin.html";
       }
+
+      // HTML SECURITY
 
       function escapeHTML(value) {
         return String(value ?? "").replace(
@@ -178,15 +405,209 @@
         );
       }
 
+      function normalStatus(status) {
+        return String(status || "")
+          .trim()
+          .toLowerCase();
+      }
+
+      // ORDER SEARCH
+
+      function orderSearchText(order) {
+        return [
+          order.id,
+          order.customer_name,
+          order.customer_email,
+          order.phone,
+          order.address,
+          order.status,
+        ]
+          .join(" ")
+          .toLowerCase();
+      }
+
+      // SEPARATE ORDER SECTIONS
+
+      function renderOrders() {
+        const pending = allOrders.filter((order) =>
+          ["pending", "confirmed", "shipped"].includes(
+            normalStatus(order.status),
+          ),
+        );
+
+        const delivered = allOrders.filter(
+          (order) => normalStatus(order.status) === "delivered",
+        );
+
+        const cancelled = allOrders.filter(
+          (order) => normalStatus(order.status) === "cancelled",
+        );
+
+        renderOrderGroup(
+          pending,
+          "pendingList",
+          "pendingMessage",
+          "pendingSearch",
+          "No pending orders.",
+        );
+
+        renderOrderGroup(
+          delivered,
+          "historyList",
+          "historyMessage",
+          "historySearch",
+          "No delivered orders in history yet.",
+        );
+
+        renderOrderGroup(
+          cancelled,
+          "cancelledList",
+          "cancelledMessage",
+          "cancelledSearch",
+          "No cancelled orders.",
+        );
+      }
+
+      // DISPLAY ORDER CARDS
+
+      function renderOrderGroup(
+        orders,
+        listId,
+        messageId,
+        searchId,
+        emptyText,
+      ) {
+        const list = document.getElementById(listId);
+        const message = document.getElementById(messageId);
+
+        const query = (document.getElementById(searchId).value || "")
+          .trim()
+          .toLowerCase();
+
+        const filtered = orders.filter((order) =>
+          orderSearchText(order).includes(query),
+        );
+
+        list.innerHTML = "";
+
+        if (!filtered.length) {
+          message.textContent = query ? "No matching orders found." : emptyText;
+          return;
+        }
+
+        message.textContent = `${filtered.length} order(s)`;
+
+        list.innerHTML = filtered
+          .map((order) => {
+            const id = Number(order.id);
+            const status = String(order.status || "Pending");
+
+            const canUpdate =
+              normalStatus(status) !== "delivered" &&
+              normalStatus(status) !== "cancelled";
+
+            return `
+
+      <article class="item-card">
+
+        <h3>Order #${id}</h3>
+
+        <p>
+          <strong>Customer:</strong>
+          ${escapeHTML(order.customer_name)}
+        </p>
+
+        <p>
+          <strong>Email:</strong>
+          ${escapeHTML(order.customer_email)}
+        </p>
+
+        <p>
+          <strong>Total:</strong>
+          ₹${Number(order.total_amount || 0).toFixed(2)}
+        </p>
+
+        <p>
+          <strong>Phone:</strong>
+          ${escapeHTML(order.phone)}
+        </p>
+
+        <p>
+          <strong>Address:</strong>
+          ${escapeHTML(order.address)}
+        </p>
+
+        <p>
+          <strong>Payment:</strong>
+          ${escapeHTML(order.payment_method)}
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          <span class="status-label">
+            ${escapeHTML(status)}
+          </span>
+        </p>
+
+        ${
+          canUpdate
+            ? `
+
+          <div class="button-row">
+
+            <select class="status-select" id="status-${id}">
+
+              ${["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"]
+                .map(
+                  (option) => `
+
+                <option value="${option}"
+                  ${
+                    normalStatus(status) === normalStatus(option)
+                      ? "selected"
+                      : ""
+                  }>
+                  ${option}
+                </option>
+
+              `,
+                )
+                .join("")}
+
+            </select>
+
+            <button class="update"
+              onclick="updateStatus(${id})">
+              Update Status
+            </button>
+
+          </div>
+
+        `
+            : ""
+        }
+
+      </article>
+
+    `;
+          })
+          .join("");
+      }
+
+      // LOAD ORDERS
+
       async function loadOrders() {
-        const message = document.getElementById("message");
-        const ordersDiv = document.getElementById("orders");
+        const pendingMessage = document.getElementById("pendingMessage");
 
         if (!token || !user || user.role !== "admin") {
-          message.textContent = "Please login as Admin first.";
+          pendingMessage.textContent = "Please login as Admin first.";
+
+          pendingMessage.classList.add("error");
+
           setTimeout(() => {
             window.location.href = "admin.html";
           }, 1500);
+
           return;
         }
 
@@ -205,227 +626,298 @@
             data = responseText ? JSON.parse(responseText) : {};
           } catch {
             throw new Error(
-              "Invalid response from server while loading orders",
+              "Invalid response from server while loading orders.",
             );
           }
 
           if (!response.ok) {
-            throw new Error(data.message || "Could not load orders");
+            throw new Error(data.message || "Could not load orders.");
           }
 
           if (!Array.isArray(data)) {
-            throw new Error("Orders data format is incorrect");
+            throw new Error("Orders data format is incorrect.");
           }
 
-          message.textContent = "";
+          allOrders = data;
 
-          if (data.length === 0) {
-            message.textContent = "No orders found yet.";
-            return;
-          }
-
-          ordersDiv.innerHTML = data
-            .map(
-              (order) => `
-                      <div class="order">
-                          <h3>Order #${Number(order.id)}</h3>
-
-                          <p><strong>Customer:</strong>
-                              ${escapeHTML(order.customer_name)}
-                          </p>
-
-                          <p><strong>Email:</strong>
-                              ${escapeHTML(order.customer_email)}
-                          </p>
-
-                          <p><strong>Total:</strong>
-                              ₹${Number(order.total_amount).toFixed(2)}
-                          </p>
-
-                          <p><strong>Phone:</strong>
-                              ${escapeHTML(order.phone)}
-                          </p>
-
-                          <p><strong>Address:</strong>
-                              ${escapeHTML(order.address)}
-                          </p>
-
-                          <p><strong>Payment:</strong>
-                              ${escapeHTML(order.payment_method)}
-                          </p>
-
-                          <p><strong>Status:</strong>
-                              ${escapeHTML(order.status)}
-                          </p>
-
-                          <select id="status-${Number(order.id)}">
-                              ${[
-                                "Pending",
-                                "Confirmed",
-                                "Shipped",
-                                "Delivered",
-                                "Cancelled",
-                              ]
-                                .map(
-                                  (status) => `
-                                      <option value="${status}"
-                                          ${order.status === status ? "selected" : ""}>
-                                          ${status}
-                                      </option>
-                                  `,
-                                )
-                                .join("")}
-                          </select>
-
-                          <button class="update"
-                              onclick="updateStatus(${Number(order.id)})">
-                              Update Status
-                          </button>
-                      </div>
-                  `,
-            )
-            .join("");
+          renderOrders();
         } catch (error) {
-          message.textContent = error.message;
+          pendingMessage.textContent = error.message;
+          pendingMessage.classList.add("error");
         }
       }
 
+      // UPDATE ORDER STATUS
+
       async function updateStatus(orderId) {
-        const status = document.getElementById("status-" + orderId).value;
+        const select = document.getElementById("status-" + orderId);
+
+        if (!select) return;
+
+        const status = select.value;
 
         try {
           const response = await fetch(
             `${API_BASE_URL}/api/admin/orders/${orderId}/status`,
             {
               method: "PUT",
+
               headers: {
                 "Content-Type": "application/json",
                 Authorization: "Bearer " + token,
               },
+
               body: JSON.stringify({ status }),
             },
           );
 
-          const data = await response.json();
+          const responseText = await response.text();
+
+          let data = {};
+
+          try {
+            data = responseText ? JSON.parse(responseText) : {};
+          } catch {
+            throw new Error(
+              "Invalid response from server while updating order.",
+            );
+          }
 
           if (!response.ok) {
-            throw new Error(data.message || "Update failed");
+            throw new Error(data.message || "Order status update failed.");
           }
 
           alert("Order status updated successfully!");
-          loadOrders();
+
+          // Refresh orders so Delivered moves to History
+          await loadOrders();
         } catch (error) {
           alert(error.message);
         }
       }
+
+      // ORDER SEARCH EVENTS
+
+      document
+        .getElementById("pendingSearch")
+        .addEventListener("input", renderOrders);
+
+      document
+        .getElementById("historySearch")
+        .addEventListener("input", renderOrders);
+
+      document
+        .getElementById("cancelledSearch")
+        .addEventListener("input", renderOrders);
+
+      // ADD PRODUCT
+
       document
         .getElementById("productForm")
         .addEventListener("submit", async function (event) {
           event.preventDefault();
 
           const product = {
-            name: document.getElementById("productName").value,
-            description: document.getElementById("productDescription").value,
+            name: document.getElementById("productName").value.trim(),
+
+            description: document
+              .getElementById("productDescription")
+              .value.trim(),
+
             price: Number(document.getElementById("productPrice").value),
+
             image: "",
+
             category: document.getElementById("productCategory").value,
+
             stock: Number(document.getElementById("productStock").value),
           };
+
+          if (
+            !product.name ||
+            !Number.isFinite(product.price) ||
+            product.price <= 0 ||
+            !Number.isInteger(product.stock) ||
+            product.stock < 0
+          ) {
+            alert("Please enter valid product details.");
+            return;
+          }
 
           try {
             const imageFile = document.getElementById("productImage").files[0];
 
             if (imageFile) {
               const formData = new FormData();
+
               formData.append("image", imageFile);
 
               const uploadResponse = await fetch(`${API_BASE_URL}/api/upload`, {
                 method: "POST",
+
                 headers: {
                   Authorization: "Bearer " + token,
                 },
+
                 body: formData,
               });
 
               const uploadData = await uploadResponse.json();
 
               if (!uploadResponse.ok) {
-                throw new Error(uploadData.message || "Image upload failed");
+                throw new Error(uploadData.message || "Image upload failed.");
               }
 
               product.image = uploadData.image;
             }
+
             const response = await fetch(`${API_BASE_URL}/api/products`, {
               method: "POST",
+
               headers: {
                 "Content-Type": "application/json",
                 Authorization: "Bearer " + token,
               },
+
               body: JSON.stringify(product),
             });
 
             const data = await response.json();
 
             if (!response.ok) {
-              throw new Error(data.message || "Product could not be added");
+              throw new Error(data.message || "Product could not be added.");
             }
 
             alert("Product added successfully!");
+
             document.getElementById("productForm").reset();
+
+            await loadProducts();
           } catch (error) {
             alert(error.message);
           }
         });
+
+      // LOAD PRODUCTS
+
       async function loadProducts() {
         const productList = document.getElementById("productList");
 
+        const productCount = document.getElementById("productCount");
+
         try {
           const response = await fetch(`${API_BASE_URL}/api/products`);
+
           const products = await response.json();
 
           if (!response.ok) {
-            throw new Error("Could not load products");
+            throw new Error(products.message || "Could not load products.");
           }
 
-          if (products.length === 0) {
-            productList.textContent = "No products found.";
-            return;
+          if (!Array.isArray(products)) {
+            throw new Error("Products data format is incorrect.");
           }
 
-          productList.innerHTML = products
-            .map(
-              (product) => `
-            <div class="order">
-              <h3>${escapeHTML(product.name)}</h3>
-              ${
-                product.image
-                  ? `
-      <img
-       src="${API_BASE_URL}${product.image}"
-        alt="${escapeHTML(product.name)}"
-        style="width:120px;height:120px;object-fit:cover;border-radius:8px;"
-      />
-      `
-                  : ""
-              }
-              <p>Price: ₹${Number(product.price).toFixed(2)}</p>
-              <p>Category: ${escapeHTML(product.category)}</p>
-              <p>Stock: ${Number(product.stock)}</p>
-              <button onclick="editProduct(${Number(product.id)})">
-        Edit
-      </button>
-      <button onclick="deleteProduct(${Number(product.id)})"
-        style="background:#e63946;color:white;">
-        Delete
-      </button>
-            </div>
-          `,
-            )
-            .join("");
+          allProducts = products;
+
+          renderProducts();
         } catch (error) {
           productList.textContent = error.message;
+          productList.classList.add("error");
+          productCount.textContent = "";
         }
       }
+
+      // DISPLAY PRODUCTS
+
+      function renderProducts() {
+        const productList = document.getElementById("productList");
+
+        const productCount = document.getElementById("productCount");
+
+        const query = (document.getElementById("productSearch").value || "")
+          .trim()
+          .toLowerCase();
+
+        const filtered = allProducts.filter((product) =>
+          `${product.name || ""} ${product.category || ""}`
+            .toLowerCase()
+            .includes(query),
+        );
+
+        productCount.textContent = `${filtered.length} product(s)`;
+
+        if (!filtered.length) {
+          productList.innerHTML =
+            '<p class="empty">No matching products found.</p>';
+
+          return;
+        }
+
+        productList.innerHTML = filtered
+          .map(
+            (product) => `
+
+    <article class="item-card">
+
+      <h3>${escapeHTML(product.name)}</h3>
+
+      ${
+        product.image
+          ? `
+
+        <img
+          class="product-image"
+          src="${API_BASE_URL}${escapeHTML(product.image)}"
+          alt="${escapeHTML(product.name)}">
+
+      `
+          : ""
+      }
+
+      <p>
+        <strong>Price:</strong>
+        ₹${Number(product.price || 0).toFixed(2)}
+      </p>
+
+      <p>
+        <strong>Category:</strong>
+        ${escapeHTML(product.category)}
+      </p>
+
+      <p>
+        <strong>Stock:</strong>
+        ${Number(product.stock || 0)}
+      </p>
+
+      <div class="button-row">
+
+        <button class="secondary"
+          onclick="editProduct(${Number(product.id)})">
+          Edit
+        </button>
+
+        <button class="danger"
+          onclick="deleteProduct(${Number(product.id)})">
+          Delete
+        </button>
+
+      </div>
+
+    </article>
+
+  `,
+          )
+          .join("");
+      }
+
+      // PRODUCT SEARCH
+
+      document
+        .getElementById("productSearch")
+        .addEventListener("input", renderProducts);
+
+      // EDIT PRODUCT
 
       async function editProduct(productId) {
         try {
@@ -435,10 +927,16 @@
 
           const product = await response.json();
 
-          const name = prompt("Product Name:", product.name);
+          if (!response.ok) {
+            throw new Error(product.message || "Could not load product.");
+          }
+
+          const name = prompt("Product Name:", product.name || "");
+
           if (name === null) return;
 
           const price = prompt("Product Price:", product.price);
+
           if (price === null) return;
 
           const categories = [
@@ -455,7 +953,7 @@
           ];
 
           const categoryChoice = prompt(
-            "Select Category:\n" + categories.join("\n"),
+            "Enter one category:\n" + categories.join("\n"),
             product.category || "Grocery",
           );
 
@@ -467,12 +965,15 @@
           );
 
           if (!category) {
-            alert("Invalid category!");
+            alert(
+              "Invalid category. Please enter one of the listed categories.",
+            );
+
             return;
           }
-          if (category === null) return;
 
           const stock = prompt("Available Stock:", product.stock ?? 0);
+
           if (stock === null) return;
 
           if (
@@ -490,15 +991,21 @@
             `${API_BASE_URL}/api/products/${productId}`,
             {
               method: "PUT",
+
               headers: {
                 "Content-Type": "application/json",
                 Authorization: "Bearer " + token,
               },
+
               body: JSON.stringify({
                 ...product,
+
                 name: name.trim(),
+
                 price: Number(price),
-                category: category.trim(),
+
+                category: category,
+
                 stock: Number(stock),
               }),
             },
@@ -507,26 +1014,28 @@
           const data = await updateResponse.json();
 
           if (!updateResponse.ok) {
-            throw new Error(data.message || "Update failed");
+            throw new Error(data.message || "Product update failed.");
           }
 
           alert("Product updated successfully!");
-          loadProducts();
+
+          await loadProducts();
         } catch (error) {
           alert(error.message);
         }
       }
 
+      // DELETE PRODUCT
+
       async function deleteProduct(productId) {
-        if (!confirm("Are you sure you want to delete this product?")) {
-          return;
-        }
+        if (!confirm("Are you sure you want to delete this product?")) return;
 
         try {
           const response = await fetch(
             `${API_BASE_URL}/api/products/${productId}`,
             {
               method: "DELETE",
+
               headers: {
                 Authorization: "Bearer " + token,
               },
@@ -546,17 +1055,19 @@
           }
 
           if (!response.ok) {
-            throw new Error(data.message || "Delete failed");
+            throw new Error(data.message || "Delete failed.");
           }
 
           alert(data.message || "Product deleted successfully!");
-          loadProducts();
+
+          await loadProducts();
         } catch (error) {
-          alert(error.message || "Something went wrong");
+          alert(error.message || "Something went wrong.");
         }
       }
 
-      // Load Admin Dashboard Data
+      // INITIAL LOAD
+
       loadProducts();
       loadOrders();
     </script>
