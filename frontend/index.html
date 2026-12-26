@@ -128,27 +128,34 @@
       }
 
       .products {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
       }
 
       .product {
         background: white;
-        padding: 15px;
+        padding: 18px;
         border-radius: 8px;
         box-shadow: 0 2px 8px #00000012;
+        display: flex;
+        align-items: flex-start;
+        gap: 22px;
       }
 
       .product-image {
-        height: 170px;
+        width: 180px;
+        min-width: 180px;
+        height: 180px;
         background: #edf0f2;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 15px;
         overflow: hidden;
+        border-radius: 7px;
+        margin: 0;
       }
+
       .product-image img {
         width: 100%;
         height: 100%;
@@ -156,33 +163,56 @@
         display: block;
       }
 
-      .product-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
+      .product-details {
+        flex: 1;
+        min-width: 0;
       }
 
       .product h3 {
-        font-size: 17px;
-        margin-bottom: 10px;
+        font-size: 20px;
+        margin-bottom: 12px;
       }
 
       .price {
         color: #087b45;
-        font-size: 20px;
+        font-size: 21px;
         font-weight: bold;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
+      }
+
+      .product-details p {
+        margin-bottom: 9px;
       }
 
       .product button {
-        width: 100%;
-        padding: 10px;
+        padding: 11px 22px;
         background: #ffb900;
         border: none;
         border-radius: 5px;
         cursor: pointer;
+        margin-top: 8px;
       }
 
+      @media (max-width: 600px) {
+        .product {
+          gap: 12px;
+          padding: 12px;
+        }
+
+        .product-image {
+          width: 110px;
+          min-width: 110px;
+          height: 120px;
+        }
+
+        .product h3 {
+          font-size: 16px;
+        }
+
+        .price {
+          font-size: 18px;
+        }
+      }
       #message {
         background: white;
         padding: 25px;
@@ -429,33 +459,52 @@
         productList.innerHTML = products
           .map(
             (product) => `
-                <div class="product">
+        <div class="product">
 
-                    <div class="product-image">
-                        ${
-                          product.image
-                            ? `<img
-                                    onclick="showImage(this.src)"
-                                    style="cursor:zoom-in;"
-                                   src="${API_BASE_URL}${escapeHTML(product.image)}"
-                                    alt="${escapeHTML(product.name)}"
-                                >`
-                            : "🛍️"
-                        }
-                    </div>
+          <div class="product-image">
+            ${
+              product.image
+                ? `<img
+                    onclick="showImage(this.src)"
+                    style="cursor:zoom-in;"
+                    src="${API_BASE_URL}${escapeHTML(product.image)}"
+                    alt="${escapeHTML(product.name)}"
+                  >`
+                : "🛍️"
+            }
+          </div>
 
-                    <h3>${escapeHTML(product.name)}</h3>
+          <div class="product-details">
 
-                    <p class="price">
-                        ₹${Number(product.price).toFixed(2)}
-                    </p>
+            <h3>${escapeHTML(product.name)}</h3>
 
-                    <button onclick="addToCart(${Number(product.id)})">
-                        Add to Cart
-                    </button>
+            <p class="price">
+              ₹${Number(product.price).toFixed(2)}
+            </p>
 
-                </div>
-            `,
+            <p>
+              <strong>Category:</strong>
+              ${escapeHTML(product.category || "General")}
+            </p>
+
+            <p>
+              <strong>Stock:</strong>
+              ${Number(product.stock || 0)}
+            </p>
+
+            <p>
+              ${escapeHTML(product.description || "")}
+            </p>
+
+            <button
+              onclick="addToCart(${Number(product.id)})">
+              Add to Cart
+            </button>
+
+          </div>
+
+        </div>
+      `,
           )
           .join("");
       }
