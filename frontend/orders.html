@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>My Orders - MyShop</title>
 
+    <!-- API Configuration -->
+    <script src="config.js"></script>
+
     <style>
       * {
         box-sizing: border-box;
@@ -67,6 +70,7 @@
         text-align: center;
         border-radius: 8px;
       }
+
       .cancel-btn {
         background: #e63946;
         color: white;
@@ -76,6 +80,7 @@
         cursor: pointer;
         margin-top: 12px;
       }
+
       .tracking {
         display: flex;
         justify-content: space-between;
@@ -115,6 +120,10 @@
         .track-step {
           font-size: 10px;
         }
+
+        .order {
+          padding: 15px;
+        }
       }
     </style>
   </head>
@@ -134,117 +143,7 @@
     </div>
 
     <script>
-      async function loadOrders() {
-        const token = localStorage.getItem("myshopToken");
-        const orderList = document.getElementById("orderList");
-
-        if (!token) {
-          orderList.innerHTML =
-            "<p id='message'>Please login to view your orders.</p>";
-          return;
-        }
-
-        try {
-          const response = await fetch(`$DIL0/api/orders/my-orders`, {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          });
-
-          const orders = await response.json();
-
-          if (!response.ok) {
-            throw new Error(orders.message || "Failed to load orders");
-          }
-
-          if (orders.length === 0) {
-            orderList.innerHTML =
-              "<p id='message'>You have not placed any orders yet.</p>";
-            return;
-          }
-
-          orderList.innerHTML = orders
-            .map(
-              (order) => `
-                    <div class="order">
-                        <h3>Order #${Number(order.id)}</h3>
-                        <p>Total Amount: ₹${Number(order.total_amount).toFixed(2)}</p>
-                        <p>Payment: ${escapeHTML(order.payment_method)}</p>
-                        <p>Phone: ${escapeHTML(order.phone)}</p>
-                        <p>Address: ${escapeHTML(order.address)}</p>
-                        <p>Status:
-                            <span class="status">
-                                ${escapeHTML(order.status)}
-                            </span>
-                        </p>
-                        <p>Date: ${escapeHTML(order.created_at)}</p>
-                        <div class="tracking">
-  ${["Pending", "Confirmed", "Shipped", "Delivered"]
-    .map((step, index) => {
-      const statusOrder = ["Pending", "Confirmed", "Shipped", "Delivered"];
-      const currentIndex = statusOrder.indexOf(order.status);
-
-      return `
-        <div class="track-step ${index <= currentIndex ? "active" : ""}">
-          <div class="circle">${index <= currentIndex ? "✓" : index + 1}</div>
-          ${step}
-        </div>
-      `;
-    })
-    .join("")}
-</div>
-                        <a href="order-details.html?id=${Number(order.id)}">
-                            View Details
-                        </a>
-                        ${
-                          order.status === "Pending"
-                            ? `<button class="cancel-btn" onclick="cancelOrder(${Number(order.id)})">
-        Cancel Order
-       </button>`
-                            : ""
-                        }
-                    </div>
-                `,
-            )
-            .join("");
-        } catch (error) {
-          orderList.innerHTML =
-            "<p id='message'>" + escapeHTML(error.message) + "</p>";
-        }
-      }
-      async function cancelOrder(orderId) {
-        const confirmCancel = confirm(
-          "Are you sure you want to cancel this order?",
-        );
-
-        if (!confirmCancel) return;
-
-        const token = localStorage.getItem("myshopToken");
-
-        try {
-          const response = await fetch(`$DIL0/api/orders/$DIL1/cancel`, {
-            method: "PUT",
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          });
-          console.log("Cancel API Status:", response.status);
-          console.log("Cancel API Response:", await response.clone().text());
-          const responseText = await response.text();
-          console.log("STATUS:", response.status);
-          console.log("RESPONSE:", responseText);
-          const data = JSON.parse(responseText);
-
-          if (!response.ok) {
-            throw new Error(data.message || "Could not cancel order");
-          }
-
-          alert("Order cancelled successfully!");
-          loadOrders();
-        } catch (error) {
-          alert(error.message);
-        }
-      }
+      // HTML নিরাপদে দেখানোর function
       function escapeHTML(value) {
         return String(value ?? "").replace(
           /[&<>"']/g,
@@ -259,8 +158,202 @@
         );
       }
 
+      // API থেকে JSON response পড়া
+      async function readResponse(response) {
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error(`API Error (${response.status}): ${responseText}`);
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            data.message || `Request failed (${response.status})`,
+          );
+        }
+
+        return data;
+      }
+
+      // সব Orders দেখানো
+      async function loadOrders() {
+        const token = localStorage.getItem("myshopToken");
+        const orderList = document.getElementById("orderList");
+
+        if (!token) {
+          orderList.innerHTML =
+            "<p id='message'>Please login to view your orders.</p>";
+          return;
+        }
+
+        if (typeof API_BASE_URL === "undefined") {
+          orderList.innerHTML =
+            "<p id='message'>API configuration not loaded. Check config.js.</p>";
+          return;
+        }
+
+        orderList.innerHTML = "<p id='message'>Loading orders...</p>";
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/orders/my-orders`, {
+            method: "GET",
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          const orders = await readResponse(response);
+
+          if (!Array.isArray(orders)) {
+            throw new Error("Invalid orders response from server.");
+          }
+
+          if (orders.length === 0) {
+            orderList.innerHTML =
+              "<p id='message'>You have not placed any orders yet.</p>";
+            return;
+          }
+
+          orderList.innerHTML = orders
+            .map((order) => {
+              const orderId = Number(order.id);
+              const amount = Number(order.total_amount);
+              const status = String(order.status || "Pending");
+
+              const statusOrder = [
+                "Pending",
+                "Confirmed",
+                "Shipped",
+                "Delivered",
+              ];
+
+              const currentIndex = statusOrder.indexOf(status);
+
+              const trackingHTML = statusOrder
+                .map(
+                  (step, index) => `
+            <div class="track-step ${
+              currentIndex >= 0 && index <= currentIndex ? "active" : ""
+            }">
+              <div class="circle">
+                ${currentIndex >= 0 && index <= currentIndex ? "✓" : index + 1}
+              </div>
+              ${step}
+            </div>
+          `,
+                )
+                .join("");
+
+              return `
+            <div class="order">
+
+              <h3>Order #${orderId}</h3>
+
+              <p>
+                Total Amount:
+                ₹${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}
+              </p>
+
+              <p>
+                Payment:
+                ${escapeHTML(order.payment_method)}
+              </p>
+
+              <p>
+                Phone:
+                ${escapeHTML(order.phone)}
+              </p>
+
+              <p>
+                Address:
+                ${escapeHTML(order.address)}
+              </p>
+
+              <p>
+                Status:
+                <span class="status">
+                  ${escapeHTML(status)}
+                </span>
+              </p>
+
+              <p>
+                Date:
+                ${escapeHTML(order.created_at)}
+              </p>
+
+              <div class="tracking">
+                ${trackingHTML}
+              </div>
+
+              <a href="order-details.html?id=${orderId}">
+                View Details
+              </a>
+
+              ${
+                status.toLowerCase() === "pending"
+                  ? `
+                    <br>
+                    <button
+                      class="cancel-btn"
+                      onclick="cancelOrder(${orderId})"
+                    >
+                      Cancel Order
+                    </button>
+                  `
+                  : ""
+              }
+
+            </div>
+          `;
+            })
+            .join("");
+        } catch (error) {
+          orderList.innerHTML = `<p id="message">${escapeHTML(error.message)}</p>`;
+        }
+      }
+
+      // Order Cancel করা
+      async function cancelOrder(orderId) {
+        const confirmCancel = confirm(
+          "Are you sure you want to cancel this order?",
+        );
+
+        if (!confirmCancel) return;
+
+        const token = localStorage.getItem("myshopToken");
+
+        if (!token) {
+          alert("Please login first.");
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_BASE_URL}/api/orders/${orderId}/cancel`,
+            {
+              method: "PUT",
+              headers: {
+                Authorization: "Bearer " + token,
+              },
+            },
+          );
+
+          const data = await readResponse(response);
+
+          alert(data.message || "Order cancelled successfully!");
+
+          await loadOrders();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      // Page Load হলে Orders দেখানো
       loadOrders();
     </script>
-    <script src="config.js"></script>
   </body>
 </html>
