@@ -384,6 +384,26 @@
           font-size: 13px;
         }
       }
+      .download-app {
+        text-align: center;
+        margin: 12px auto;
+      }
+
+      .download-app a {
+        display: inline-block;
+        background: #087b45;
+        color: white;
+        text-decoration: none;
+        padding: 11px 25px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        box-shadow: 0 2px 6px #00000020;
+      }
+
+      .download-app a:hover {
+        background: #056337;
+      }
     </style>
 
     <script src="config.js"></script>
@@ -408,7 +428,10 @@
       <input type="text" id="searchInput" placeholder="Search products..." />
       <button onclick="searchProducts()">Search</button>
     </div>
-
+    <!-- DOWNLOAD APP -->
+    <div class="download-app">
+      <a href="myshop.apk" download="MyShop.apk"> 📲 Download MyShop App </a>
+    </div>
     <div class="subnav">
       <button onclick="filterCategory('All')">All Categories</button>
     </div>
