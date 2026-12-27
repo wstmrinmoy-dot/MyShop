@@ -18,64 +18,81 @@
         color: #222;
       }
 
+      /* HEADER */
       header {
         background: #131921;
         color: white;
-        padding: 15px 5%;
+        padding: 12px 3%;
         display: flex;
-        align-items: center;
         justify-content: space-between;
-        gap: 20px;
-        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        min-height: 60px;
       }
 
       .logo {
-        font-size: 28px;
+        font-size: 26px;
         font-weight: bold;
         color: #ffb900;
-      }
-
-      .search {
-        display: flex;
-        flex: 1;
-        max-width: 550px;
-      }
-
-      .search input {
-        width: 100%;
-        padding: 12px;
-        border: none;
-        outline: none;
-      }
-
-      .search button {
-        padding: 12px 20px;
-        border: none;
-        background: #ffb900;
-        cursor: pointer;
+        white-space: nowrap;
       }
 
       nav {
         display: flex;
+        align-items: center;
+        justify-content: flex-end;
         gap: 18px;
-        flex-wrap: wrap;
+        white-space: nowrap;
       }
 
       nav a {
         color: white;
         text-decoration: none;
         font-size: 14px;
+        font-weight: bold;
+      }
+
+      nav a:hover {
+        color: #ffb900;
+      }
+
+      /* SEARCH */
+      .search {
+        display: flex;
+        width: 300px;
+        max-width: 90%;
+        margin: 12px auto;
+      }
+
+      .search input {
+        width: 100%;
+        min-width: 0;
+        padding: 9px 12px;
+        border: 1px solid #ddd;
+        outline: none;
+        border-radius: 5px 0 0 5px;
+      }
+
+      .search button {
+        padding: 9px 15px;
+        border: none;
+        background: #ffb900;
+        cursor: pointer;
+        border-radius: 0 5px 5px 0;
+        font-weight: bold;
       }
 
       .subnav {
         display: none;
       }
+
+      /* WELCOME */
       .hero {
-        margin: 20px auto;
-        width: 90%;
-        min-height: 250px;
-        padding: 45px;
-        border-radius: 10px;
+        margin: 10px auto;
+        width: 94%;
+        min-height: 85px;
+        padding: 12px 20px;
+        border-radius: 9px;
         background: linear-gradient(120deg, #075b43, #19a879);
         color: white;
         display: flex;
@@ -83,17 +100,17 @@
       }
 
       .hero h1 {
-        font-size: 38px;
-        margin-bottom: 15px;
+        font-size: 22px;
+        margin-bottom: 4px;
       }
 
       .hero p {
-        font-size: 17px;
-        margin-bottom: 20px;
+        font-size: 13px;
+        margin-bottom: 7px;
       }
 
       .hero button {
-        padding: 12px 25px;
+        padding: 6px 15px;
         background: #ffb900;
         border: none;
         border-radius: 5px;
@@ -101,56 +118,67 @@
         cursor: pointer;
       }
 
+      /* SECTIONS */
       .section {
-        width: 90%;
-        margin: 30px auto;
+        width: 94%;
+        margin: 16px auto;
       }
 
       .section h2 {
-        margin-bottom: 20px;
+        margin-bottom: 10px;
+        font-size: 20px;
       }
 
+      /* CATEGORIES */
       .categories {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-        gap: 15px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 9px;
       }
 
       .category {
         background: white;
-        padding: 25px 10px;
+        padding: 12px 5px;
         text-align: center;
         border-radius: 8px;
         font-weight: bold;
+        font-size: 13px;
+        cursor: pointer;
+        box-shadow: 0 2px 5px #00000010;
+        overflow-wrap: anywhere;
       }
 
+      .category:hover {
+        background: #e8f7ed;
+      }
+
+      /* PRODUCTS */
       .products {
         display: flex;
         flex-direction: column;
-        gap: 15px;
+        gap: 13px;
       }
 
       .product {
         background: white;
-        padding: 18px;
+        padding: 15px;
         border-radius: 8px;
         box-shadow: 0 2px 8px #00000012;
         display: flex;
-        align-items: flex-start;
-        gap: 22px;
+        align-items: center;
+        gap: 20px;
       }
 
       .product-image {
-        width: 180px;
-        min-width: 180px;
-        height: 180px;
+        width: 170px;
+        min-width: 170px;
+        height: 165px;
         background: #edf0f2;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
         border-radius: 7px;
-        margin: 0;
       }
 
       .product-image img {
@@ -166,50 +194,36 @@
       }
 
       .product h3 {
-        font-size: 20px;
-        margin-bottom: 12px;
+        font-size: 19px;
+        margin-bottom: 9px;
       }
 
       .price {
         color: #087b45;
         font-size: 21px;
         font-weight: bold;
-        margin-bottom: 10px;
-      }
-
-      .product-details p {
         margin-bottom: 9px;
       }
 
+      .product-details p {
+        margin-bottom: 7px;
+        font-size: 14px;
+      }
+
       .product button {
-        padding: 11px 22px;
+        padding: 10px 20px;
         background: #ffb900;
         border: none;
         border-radius: 5px;
         cursor: pointer;
-        margin-top: 8px;
+        margin-top: 7px;
+        font-weight: bold;
       }
 
-      @media (max-width: 600px) {
-        .product {
-          gap: 12px;
-          padding: 12px;
-        }
-
-        .product-image {
-          width: 110px;
-          min-width: 110px;
-          height: 120px;
-        }
-
-        .product h3 {
-          font-size: 16px;
-        }
-
-        .price {
-          font-size: 18px;
-        }
+      .product button:hover {
+        background: #f0ad00;
       }
+
       #message {
         background: white;
         padding: 25px;
@@ -221,73 +235,189 @@
         background: #131921;
         color: white;
         text-align: center;
-        padding: 25px;
-        margin-top: 40px;
+        padding: 22px;
+        margin-top: 35px;
+        font-size: 13px;
       }
 
+      /* MOBILE */
       @media (max-width: 600px) {
         header {
-          flex-direction: column;
-          align-items: stretch;
+          padding: 10px 7px;
+          gap: 5px;
         }
 
-        .search {
-          max-width: none;
+        .logo {
+          font-size: 19px;
         }
 
         nav {
-          justify-content: center;
+          gap: 7px;
+        }
+
+        nav a {
+          font-size: 10px;
+        }
+
+        .search {
+          width: 230px;
+          margin: 10px auto;
+        }
+
+        .search input {
+          padding: 8px;
+          font-size: 12px;
+        }
+
+        .search button {
+          padding: 8px 10px;
+          font-size: 11px;
         }
 
         .hero {
-          padding: 30px 20px;
+          width: 94%;
+          min-height: 75px;
+          padding: 10px 13px;
+          margin: 8px auto;
         }
 
         .hero h1 {
-          font-size: 28px;
+          font-size: 18px;
+        }
+
+        .hero p {
+          font-size: 11px;
+          margin-bottom: 6px;
+        }
+
+        .hero button {
+          padding: 6px 12px;
+          font-size: 11px;
+        }
+
+        .section {
+          width: 94%;
+          margin: 13px auto;
+        }
+
+        .section h2 {
+          font-size: 17px;
+          margin-bottom: 9px;
+        }
+
+        .categories {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 6px;
+        }
+
+        .category {
+          padding: 10px 2px;
+          font-size: 10px;
+          border-radius: 6px;
+        }
+
+        .product {
+          gap: 10px;
+          padding: 10px;
+          align-items: flex-start;
+        }
+
+        .product-image {
+          width: 105px;
+          min-width: 105px;
+          height: 115px;
+        }
+
+        .product h3 {
+          font-size: 14px;
+          margin-bottom: 6px;
+        }
+
+        .price {
+          font-size: 17px;
+          margin-bottom: 6px;
+        }
+
+        .product-details p {
+          font-size: 11px;
+          margin-bottom: 5px;
+        }
+
+        .product button {
+          padding: 8px 10px;
+          font-size: 11px;
+          margin-top: 5px;
+        }
+
+        footer {
+          padding: 17px;
+          font-size: 11px;
+        }
+      }
+
+      /* VERY SMALL PHONES */
+      @media (max-width: 360px) {
+        .logo {
+          font-size: 17px;
+        }
+
+        nav {
+          gap: 5px;
+        }
+
+        nav a {
+          font-size: 9px;
+        }
+
+        .product-image {
+          width: 90px;
+          min-width: 90px;
+          height: 105px;
+        }
+
+        .product {
+          gap: 8px;
+          padding: 8px;
+        }
+
+        .product h3 {
+          font-size: 13px;
         }
       }
     </style>
+
     <script src="config.js"></script>
   </head>
 
   <body>
+    <!-- HEADER -->
     <header>
       <div class="logo">MyShop</div>
-
-      <div class="search">
-        <input type="text" id="searchInput" placeholder="Search products..." />
-        <button onclick="searchProducts()">Search</button>
-      </div>
 
       <nav>
         <a href="index.html">Home</a>
         <a href="customer-dashboard.html" id="profileLink">Profile</a>
         <a href="login.html" id="loginLink">Login</a>
         <a href="register.html" id="registerLink">Register</a>
-        <a href="cart.html">Cart</a>
+        <a href="cart.html">🛒 Cart</a>
       </nav>
     </header>
 
-    <div class="subnav">
-      <button onclick="filterCategory('All')">All Categories</button>
-      <button onclick="filterCategory('Grocery')">🛒 Grocery</button>
-      <button onclick="filterCategory('Cosmetic')">💄 Cosmetic</button>
-      <button onclick="filterCategory('Electronic')">📱 Electronic</button>
-      <button onclick="filterCategory('Sanitary')">🚿 Sanitary</button>
-      <button onclick="filterCategory('Fashion')">👕 Fashion</button>
-      <button onclick="filterCategory('Shoes')">👟 Shoes</button>
-      <button onclick="filterCategory('Education')">📚 Education</button>
-      <button onclick="filterCategory('Medicine')">💊 Medicine</button>
-      <button onclick="filterCategory('Gift')">🎁 Gift</button>
-      <button onclick="filterCategory('Vegetable')">🥦 Vegetable</button>
+    <!-- SEARCH -->
+    <div class="search">
+      <input type="text" id="searchInput" placeholder="Search products..." />
+      <button onclick="searchProducts()">Search</button>
     </div>
 
+    <div class="subnav">
+      <button onclick="filterCategory('All')">All Categories</button>
+    </div>
+
+    <!-- WELCOME -->
     <section class="hero">
       <div>
         <h1>Welcome to MyShop</h1>
         <p>Everything you need, all in one place.</p>
-
         <button
           onclick="document.getElementById('productsSection').scrollIntoView()"
         >
@@ -296,92 +426,50 @@
       </div>
     </section>
 
+    <!-- CATEGORIES -->
     <section class="section">
       <h2>Shop by Category</h2>
 
       <div class="categories">
-        <div
-          class="category"
-          onclick="filterCategory('Grocery')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Grocery')">
           🛒 Grocery
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Cosmetic')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Cosmetic')">
           💄 Cosmetic
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Electronic')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Electronic')">
           📱 Electronic
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Sanitary')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Sanitary')">
           🚿 Sanitary
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Fashion')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Fashion')">
           👕 Fashion
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Shoes')"
-          style="cursor: pointer"
-        >
-          👟 Shoes
-        </div>
+        <div class="category" onclick="filterCategory('Shoes')">👟 Shoes</div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Education')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Education')">
           📚 Education
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Medicine')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Medicine')">
           💊 Medicine
         </div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Gift')"
-          style="cursor: pointer"
-        >
-          🎁 Gift
-        </div>
+        <div class="category" onclick="filterCategory('Gift')">🎁 Gift</div>
 
-        <div
-          class="category"
-          onclick="filterCategory('Vegetable')"
-          style="cursor: pointer"
-        >
+        <div class="category" onclick="filterCategory('Vegetable')">
           🥦 Vegetable
         </div>
       </div>
     </section>
 
+    <!-- PRODUCTS -->
     <section class="section" id="productsSection">
       <h2>Our Products</h2>
 
@@ -390,6 +478,7 @@
       </div>
     </section>
 
+    <!-- FOOTER -->
     <footer>
       <p>© 2026 MyShop. All Rights Reserved.</p>
       <p>Payment Method: Cash on Delivery</p>
@@ -398,7 +487,6 @@
     <script>
       console.log("MYSHOP INDEX SCRIPT RUNNING");
 
-      // Profile Navigation
       const token = localStorage.getItem("myshopToken");
 
       const profileLink = document.getElementById("profileLink");
@@ -417,7 +505,6 @@
 
       let allProducts = [];
 
-      // Load Products
       async function loadProducts() {
         const productList = document.getElementById("productList");
 
@@ -443,7 +530,6 @@
         }
       }
 
-      // Display Products
       function displayProducts(products) {
         const productList = document.getElementById("productList");
 
@@ -456,57 +542,52 @@
         productList.innerHTML = products
           .map(
             (product) => `
-        <div class="product">
+          <div class="product">
 
-          <div class="product-image">
-            ${
-              product.image
-                ? `<img
-                    onclick="showImage(this.src)"
-                    style="cursor:zoom-in;"
-                    src="${API_BASE_URL}${escapeHTML(product.image)}"
-                    alt="${escapeHTML(product.name)}"
-                  >`
-                : "🛍️"
-            }
+            <div class="product-image">
+              ${
+                product.image
+                  ? `<img
+                      onclick="showImage(this.src)"
+                      style="cursor:zoom-in;"
+                      src="${API_BASE_URL}${escapeHTML(product.image)}"
+                      alt="${escapeHTML(product.name)}"
+                    >`
+                  : "🛍️"
+              }
+            </div>
+
+            <div class="product-details">
+
+              <h3>${escapeHTML(product.name)}</h3>
+
+              <p class="price">
+                ₹${Number(product.price).toFixed(2)}
+              </p>
+
+              <p>
+                <strong>Category:</strong>
+                ${escapeHTML(product.category || "General")}
+              </p>
+
+              <p>
+                <strong>Stock:</strong>
+                ${Number(product.stock || 0)}
+              </p>
+
+              <p>${escapeHTML(product.description || "")}</p>
+
+              <button onclick="addToCart(${Number(product.id)})">
+                Add to Cart
+              </button>
+
+            </div>
           </div>
-
-          <div class="product-details">
-
-            <h3>${escapeHTML(product.name)}</h3>
-
-            <p class="price">
-              ₹${Number(product.price).toFixed(2)}
-            </p>
-
-            <p>
-              <strong>Category:</strong>
-              ${escapeHTML(product.category || "General")}
-            </p>
-
-            <p>
-              <strong>Stock:</strong>
-              ${Number(product.stock || 0)}
-            </p>
-
-            <p>
-              ${escapeHTML(product.description || "")}
-            </p>
-
-            <button
-              onclick="addToCart(${Number(product.id)})">
-              Add to Cart
-            </button>
-
-          </div>
-
-        </div>
-      `,
+        `,
           )
           .join("");
       }
 
-      // Escape HTML
       function escapeHTML(value) {
         return String(value ?? "").replace(
           /[&<>"']/g,
@@ -521,7 +602,6 @@
         );
       }
 
-      // Search Products
       function searchProducts() {
         const query = document
           .getElementById("searchInput")
@@ -535,7 +615,14 @@
         displayProducts(filtered);
       }
 
-      // Category Filter
+      document
+        .getElementById("searchInput")
+        .addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            searchProducts();
+          }
+        });
+
       window.filterCategory = function (category) {
         if (category === "All") {
           displayProducts(allProducts);
@@ -554,7 +641,6 @@
         });
       };
 
-      // Add to Cart
       async function addToCart(productId) {
         const token = localStorage.getItem("myshopToken");
 
@@ -588,7 +674,7 @@
           alert(error.message);
         }
       }
-      // Show Large Image
+
       function showImage(imageSrc) {
         const imageWindow = window.open("", "_blank");
 
@@ -598,21 +684,20 @@
         }
 
         imageWindow.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>MyShop Product Image</title>
-                </head>
-                <body style="margin:0;background:#222;display:flex;justify-content:center;align-items:center;min-height:100vh;">
-                    <img src="${imageSrc}" style="max-width:95%;max-height:95vh;object-fit:contain;">
-                </body>
-                </html>
-            `);
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>MyShop Product Image</title>
+        </head>
+        <body style="margin:0;background:#222;display:flex;justify-content:center;align-items:center;min-height:100vh;">
+          <img src="${imageSrc}" style="max-width:95%;max-height:95vh;object-fit:contain;">
+        </body>
+        </html>
+      `);
 
         imageWindow.document.close();
       }
 
-      // Start
       loadProducts();
     </script>
   </body>
