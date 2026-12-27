@@ -57,11 +57,21 @@
       }
 
       /* SEARCH */
+      /* SEARCH AND DOWNLOAD */
+      .search-download-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 94%;
+        margin: 12px auto;
+      }
+
       .search {
         display: flex;
         width: 300px;
-        max-width: 90%;
-        margin: 12px auto;
+        max-width: 65%;
+        margin: 0;
       }
 
       .search input {
@@ -74,7 +84,7 @@
       }
 
       .search button {
-        padding: 9px 15px;
+        padding: 9px 12px;
         border: none;
         background: #ffb900;
         cursor: pointer;
@@ -82,6 +92,21 @@
         font-weight: bold;
       }
 
+      .download-app {
+        margin: 0;
+        white-space: nowrap;
+      }
+
+      .download-app a {
+        display: inline-block;
+        background: #087b45;
+        color: white;
+        text-decoration: none;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: bold;
+      }
       .subnav {
         display: none;
       }
@@ -259,9 +284,31 @@
           font-size: 10px;
         }
 
+        .search-download-row {
+          gap: 6px;
+          width: 94%;
+        }
+
         .search {
-          width: 230px;
-          margin: 10px auto;
+          width: auto;
+          flex: 1;
+          max-width: none;
+          margin: 0;
+        }
+
+        .search input {
+          padding: 8px 6px;
+          font-size: 11px;
+        }
+
+        .search button {
+          padding: 8px 7px;
+          font-size: 10px;
+        }
+
+        .download-app a {
+          padding: 9px 7px;
+          font-size: 10px;
         }
 
         .search input {
@@ -423,19 +470,17 @@
       </nav>
     </header>
 
-    <!-- SEARCH -->
-    <div class="search">
-      <input type="text" id="searchInput" placeholder="Search products..." />
-      <button onclick="searchProducts()">Search</button>
-    </div>
-    <!-- DOWNLOAD APP -->
-    <div class="download-app">
-      <a href="myshop.apk" download="MyShop.apk"> 📲 Download MyShop App </a>
-    </div>
-    <div class="subnav">
-      <button onclick="filterCategory('All')">All Categories</button>
-    </div>
+    <!-- SEARCH AND DOWNLOAD -->
+    <div class="search-download-row">
+      <div class="search">
+        <input type="text" id="searchInput" placeholder="Search products..." />
+        <button onclick="searchProducts()">Search</button>
+      </div>
 
+      <div class="download-app">
+        <a href="myshop.apk" download="MyShop.apk"> 📲 Download APK </a>
+      </div>
+    </div>
     <!-- WELCOME -->
     <section class="hero">
       <div>
