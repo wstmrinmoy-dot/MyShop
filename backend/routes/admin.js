@@ -22,16 +22,16 @@ router.get("/orders", verifyToken, adminOnly, (req, res) => {
       .all();
 
     const getItems = db.prepare(`
-      SELECT
-        order_items.product_id,
-        order_items.quantity,
-        products.name AS product_name,
-        products.price AS product_price
-      FROM order_items
-      LEFT JOIN products
-        ON order_items.product_id = products.id
-      WHERE order_items.order_id = ?
-    `);
+  SELECT
+    order_items.product_id,
+    order_items.quantity,
+    products.name AS product_name,
+    order_items.price AS product_price
+  FROM order_items
+  LEFT JOIN products
+    ON order_items.product_id = products.id
+  WHERE order_items.order_id = ?
+`);
 
     const ordersWithItems = orders.map((order) => ({
       ...order,
