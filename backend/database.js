@@ -101,16 +101,103 @@ db.exec(`
 CREATE TABLE IF NOT EXISTS order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,
-    product_id INTEGER NOT NULL,
+    product_id INTEGER,
+    product_name TEXT,
+    product_image TEXT,
     quantity INTEGER NOT NULL,
     price REAL NOT NULL,
     FOREIGN KEY (order_id) REFERENCES orders(id),
-    FOREIGN KEY (product_id) REFERENCES products(id)
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
 );
 `);
 
-console.log("Foreign Key Protection:", db.prepare("PRAGMA foreign_keys").get());
+// Check existing Order Items columns
+let orderItemColumns = db.prepare("PRAGMA table_info(order_items)").all();
 
-console.log("MyShop Database Ready!");
+if (!orderItemColumns.some((column) => column.name === "product_name")) {
+  db.exec("ALTER TABLE order_items ADD COLUMN product_name TEXT");
+}
 
-module.exports = db;
+if (!orderItemColumns.some((column) => column.name === "product_image")) {
+  db.exec("ALTER TABLE order_items ADD COLUMN product_image TEXT");
+}
+
+// Refresh columns
+orderItemColumns = db.prepare("PRAGMA table_info(order_items)").all();
+
+// Check Product Foreign Key
+const orderItemForeignKeys = db
+  .prepare("PRAGMA foreign_key_list(order_items)")
+  .all();
+
+const productForeignKey = orderItemForeignKeys.find(
+  (fk) => fk.table === "products",
+);
+
+// Migrate old Foreign Key if needed
+if (productForeignKey && productForeignKey.on_delete !== "SET NULL") {
+  db.exec("PRAGMA foreign_keys = OFF");
+
+  try {
+    db.exec("BEGIN TRANSACTION");
+
+    db.exec(`
+      CREATE TABLE order_items_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id INTEGER NOT NULL,
+        product_id INTEGER,
+        product_name TEXT,
+        product_image TEXT,
+        quantity INTEGER NOT NULL,
+        price REAL NOT NULL,
+        FOREIGN KEY (order_id) REFERENCES orders(id),
+        FOREIGN KEY (product_id) REFERENCES products(id)
+          ON DELETE SET NULL
+      );
+    `);
+
+    db.exec(`
+      INSERT INTO order_items_new
+      (id, order_id, product_id, product_name, product_image, quantity, price)
+      SELECT
+        oi.id,
+        oi.order_id,
+        oi.product_id,
+        COALESCE(oi.product_name, p.name, 'Deleted Product'),
+        COALESCE(oi.product_image, p.image, ''),
+        oi.quantity,
+        oi.price
+      FROM order_items oi
+      LEFT JOIN products p ON oi.product_id = p.id;
+    `);
+
+    db.exec("DROP TABLE order_items");
+    db.exec("ALTER TABLE order_items_new RENAME TO order_items");
+
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  } finally {
+    db.exec("PRAGMA foreign_keys = ON");
+  }
+}
+
+// Fill missing old Order product information
+db.exec(`
+  UPDATE order_items
+  SET
+    product_name = COALESCE(
+      product_name,
+      (SELECT name FROM products WHERE products.id = order_items.product_id),
+      'Deleted Product'
+    ),
+    product_image = COALESCE(
+      product_image,
+      (SELECT image FROM products WHERE products.id = order_items.product_id),
+      ''
+    )
+  WHERE product_name IS NULL OR product_image IS NULL;
+`);
+
+console.log("Order Items Migration Complete");

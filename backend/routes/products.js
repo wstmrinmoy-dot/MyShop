@@ -1,8 +1,8 @@
-const { verifyToken, adminOnly } = require("../authMiddleware");
 const express = require("express");
 const router = express.Router();
 
 const db = require("../database");
+const { verifyToken, adminOnly } = require("../authMiddleware");
 
 // সব Product দেখানো
 router.get("/", (req, res) => {
@@ -13,6 +13,8 @@ router.get("/", (req, res) => {
 
     res.json(products);
   } catch (error) {
+    console.error("Fetch Products Error:", error);
+
     res.status(500).json({
       message: "Failed to fetch products",
     });
@@ -34,6 +36,8 @@ router.get("/:id", (req, res) => {
 
     res.json(product);
   } catch (error) {
+    console.error("Fetch Product Error:", error);
+
     res.status(500).json({
       message: "Failed to fetch product",
     });
@@ -75,7 +79,7 @@ router.post("/", verifyToken, adminOnly, (req, res) => {
         INSERT INTO products
         (name, description, price, offer_price, image, category, stock)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-        `,
+      `,
       )
       .run(
         name,
@@ -92,11 +96,14 @@ router.post("/", verifyToken, adminOnly, (req, res) => {
       productId: Number(result.lastInsertRowid),
     });
   } catch (error) {
+    console.error("Add Product Error:", error);
+
     res.status(500).json({
       message: "Failed to add product",
     });
   }
 });
+
 // Product Update
 router.put("/:id", verifyToken, adminOnly, (req, res) => {
   try {
@@ -138,7 +145,7 @@ router.put("/:id", verifyToken, adminOnly, (req, res) => {
             category = ?,
             stock = ?
         WHERE id = ?
-        `,
+      `,
       )
       .run(
         name,
@@ -161,25 +168,27 @@ router.put("/:id", verifyToken, adminOnly, (req, res) => {
       message: "Product updated successfully",
     });
   } catch (error) {
+    console.error("Update Product Error:", error);
+
     res.status(500).json({
       message: "Failed to update product",
     });
   }
 });
 
-// Product Delete
+// Product Permanently Delete
 router.delete("/:id", verifyToken, adminOnly, (req, res) => {
+  const productId = Number(req.params.id);
+
+  if (!Number.isInteger(productId) || productId <= 0) {
+    return res.status(400).json({
+      message: "Invalid product ID",
+    });
+  }
+
   try {
-    const productId = Number(req.params.id);
-
-    if (!Number.isInteger(productId) || productId <= 0) {
-      return res.status(400).json({
-        message: "Invalid product ID",
-      });
-    }
-
     const product = db
-      .prepare("SELECT id FROM products WHERE id = ?")
+      .prepare("SELECT id, name, image FROM products WHERE id = ?")
       .get(productId);
 
     if (!product) {
@@ -188,41 +197,39 @@ router.delete("/:id", verifyToken, adminOnly, (req, res) => {
       });
     }
 
-    // Check previous orders
-    const orderItem = db
-      .prepare("SELECT id FROM order_items WHERE product_id = ? LIMIT 1")
-      .get(productId);
+    db.exec("BEGIN IMMEDIATE");
 
-    // Previous orders থাকলে product delete না করে inactive রাখা হবে
-    if (orderItem) {
-      db.prepare("UPDATE products SET stock = 0 WHERE id = ?").run(productId);
+    try {
+      // Customer Cart থেকে Product সরানো
+      db.prepare("DELETE FROM cart_items WHERE product_id = ?").run(productId);
+
+      // পুরোনো Order-এর Product তথ্য সংরক্ষণ
+      db.prepare(
+        `
+        UPDATE order_items
+        SET product_name = COALESCE(product_name, ?),
+            product_image = COALESCE(product_image, ?),
+            product_id = NULL
+        WHERE product_id = ?
+      `,
+      ).run(product.name, product.image || "", productId);
+
+      // Product স্থায়ীভাবে Delete
+      db.prepare("DELETE FROM products WHERE id = ?").run(productId);
+
+      db.exec("COMMIT");
 
       return res.json({
-        message:
-          "Product cannot be permanently deleted because it exists in previous orders. Stock set to 0.",
+        message: "Product deleted successfully",
       });
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
     }
-
-    // Check active cart items
-    const cartItem = db
-      .prepare("SELECT id FROM cart_items WHERE product_id = ? LIMIT 1")
-      .get(productId);
-
-    if (cartItem) {
-      return res.status(409).json({
-        message: "This product is currently in a customer's cart",
-      });
-    }
-
-    db.prepare("DELETE FROM products WHERE id = ?").run(productId);
-
-    res.json({
-      message: "Product deleted successfully",
-    });
   } catch (error) {
-    console.error("Product Delete Error:", error.message);
+    console.error("Product Delete Error:", error);
 
-    res.status(500).json({
+    return res.status(500).json({
       message: "Failed to delete product",
     });
   }

@@ -31,10 +31,11 @@ router.post("/place", verifyToken, (req, res) => {
         SELECT
           cart_items.product_id,
           cart_items.quantity,
-          products.name,
-          products.price,
-          products.offer_price,
-          products.stock
+        products.name,
+products.price,
+products.offer_price,
+products.image,
+products.stock
         FROM cart_items
         JOIN products ON cart_items.product_id = products.id
         WHERE cart_items.user_id = ?
@@ -89,10 +90,10 @@ router.post("/place", verifyToken, (req, res) => {
     const orderId = Number(orderResult.lastInsertRowid);
 
     const insertItem = db.prepare(`
-      INSERT INTO order_items
-      (order_id, product_id, quantity, price)
-      VALUES (?, ?, ?, ?)
-    `);
+  INSERT INTO order_items
+  (order_id, product_id, product_name, product_image, quantity, price)
+  VALUES (?, ?, ?, ?, ?, ?)
+`);
 
     const updateStock = db.prepare(`
       UPDATE products
@@ -101,7 +102,14 @@ router.post("/place", verifyToken, (req, res) => {
     `);
 
     for (const item of orderItems) {
-      insertItem.run(orderId, item.product_id, item.quantity, item.price);
+      insertItem.run(
+        orderId,
+        item.product_id,
+        item.product_name,
+        item.product_image,
+        item.quantity,
+        item.price,
+      );
 
       const result = updateStock.run(
         item.quantity,
@@ -151,21 +159,19 @@ router.get("/my-orders", verifyToken, (req, res) => {
         FROM orders
         WHERE user_id = ?
         ORDER BY id DESC
-        `,
+      `,
       )
       .all(req.user.id);
 
     const getItems = db.prepare(`
       SELECT
-        order_items.product_id,
-        order_items.quantity,
-        order_items.price,
-        products.name AS product_name,
-        products.image
+        product_id,
+        product_name,
+        product_image,
+        quantity,
+        price
       FROM order_items
-      LEFT JOIN products
-        ON order_items.product_id = products.id
-      WHERE order_items.order_id = ?
+      WHERE order_id = ?
     `);
 
     const ordersWithItems = orders.map((order) => ({
@@ -182,7 +188,6 @@ router.get("/my-orders", verifyToken, (req, res) => {
     });
   }
 });
-
 // Common Order Cancellation Function
 function cancelOrder(orderId, userId = null) {
   db.exec("BEGIN IMMEDIATE");
@@ -329,21 +334,18 @@ router.get("/:id", verifyToken, (req, res) => {
         message: "Order not found",
       });
     }
-
     const items = db
       .prepare(
         `
-        SELECT
-          order_items.product_id,
-          order_items.quantity,
-          order_items.price,
-          products.name,
-          products.image
-        FROM order_items
-        JOIN products
-        ON order_items.product_id = products.id
-        WHERE order_items.order_id = ?
-        `,
+    SELECT
+      product_id,
+      product_name,
+      product_image,
+      quantity,
+      price
+    FROM order_items
+    WHERE order_id = ?
+    `,
       )
       .all(order.id);
 
