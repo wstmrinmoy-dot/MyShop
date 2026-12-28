@@ -155,8 +155,28 @@ router.get("/my-orders", verifyToken, (req, res) => {
       )
       .all(req.user.id);
 
-    res.json(orders);
+    const getItems = db.prepare(`
+      SELECT
+        order_items.product_id,
+        order_items.quantity,
+        order_items.price,
+        products.name AS product_name,
+        products.image
+      FROM order_items
+      LEFT JOIN products
+        ON order_items.product_id = products.id
+      WHERE order_items.order_id = ?
+    `);
+
+    const ordersWithItems = orders.map((order) => ({
+      ...order,
+      items: getItems.all(order.id),
+    }));
+
+    res.json(ordersWithItems);
   } catch (error) {
+    console.error("Customer orders error:", error);
+
     res.status(500).json({
       message: "Failed to fetch orders",
     });
