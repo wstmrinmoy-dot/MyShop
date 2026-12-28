@@ -501,7 +501,9 @@
       </div>
 
       <div class="download-app">
-        <a href="myshop.apk" download="MyShop.apk"> 📲 Download APK </a>
+        <a href="myshop.apk" download="MyShop.apk" class="download-apk-btn">
+          📲 Download APK
+        </a>
       </div>
     </div>
     <!-- WELCOME -->
@@ -800,6 +802,15 @@ ${
       }
 
       loadProducts();
+    </script>
+    <script>
+      const isAndroidApp =
+        window.location.protocol === "capacitor:" ||
+        window.location.protocol === "file:";
+
+      if (isAndroidApp) {
+        document.querySelector(".download-app").style.display = "none";
+      }
     </script>
   </body>
 </html>
