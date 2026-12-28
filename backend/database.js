@@ -201,3 +201,4 @@ db.exec(`
 `);
 
 console.log("Order Items Migration Complete");
+module.exports = db;
