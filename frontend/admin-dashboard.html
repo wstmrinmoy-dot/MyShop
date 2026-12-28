@@ -213,6 +213,57 @@
           text-align: center;
         }
       }
+      .product-layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .product-photo {
+        width: 150px;
+        min-width: 150px;
+        height: 150px;
+      }
+
+      .product-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 8px;
+      }
+
+      .product-details {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .product-details h3 {
+        margin-top: 0;
+      }
+
+      .no-image {
+        width: 100%;
+        height: 100%;
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        color: #666;
+      }
+
+      @media (max-width: 500px) {
+        .product-layout {
+          gap: 12px;
+        }
+
+        .product-photo {
+          width: 105px;
+          min-width: 105px;
+          height: 105px;
+        }
+      }
     </style>
   </head>
 
@@ -506,90 +557,81 @@
               normalStatus(status) !== "delivered" &&
               normalStatus(status) !== "cancelled";
 
+            const items = Array.isArray(order.items) ? order.items : [];
+
             return `
+        <article class="item-card">
 
-      <article class="item-card">
+          <h3>Order #${id}</h3>
 
-        <h3>Order #${id}</h3>
+          <p><strong>Customer:</strong> ${escapeHTML(order.customer_name)}</p>
+          <p><strong>Email:</strong> ${escapeHTML(order.customer_email)}</p>
 
-        <p>
-          <strong>Customer:</strong>
-          ${escapeHTML(order.customer_name)}
-        </p>
+          <h4>Purchased Products:</h4>
 
-        <p>
-          <strong>Email:</strong>
-          ${escapeHTML(order.customer_email)}
-        </p>
+          ${
+            items.length
+              ? `
+                <ul>
+                  ${items
+                    .map(
+                      (item) => `
+                    <li>
+                      <strong>${escapeHTML(item.product_name || "Product unavailable")}</strong>
+                      — Quantity: ${Number(item.quantity || 0)}
+                      — Price: ₹${Number(item.product_price || 0).toFixed(2)}
+                    </li>
+                  `,
+                    )
+                    .join("")}
+                </ul>
+              `
+              : "<p>No product details available.</p>"
+          }
 
-        <p>
-          <strong>Total:</strong>
-          ₹${Number(order.total_amount || 0).toFixed(2)}
-        </p>
+          <p><strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
+          <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
+          <p><strong>Address:</strong> ${escapeHTML(order.address)}</p>
+          <p><strong>Payment:</strong> ${escapeHTML(order.payment_method)}</p>
 
-        <p>
-          <strong>Phone:</strong>
-          ${escapeHTML(order.phone)}
-        </p>
+          <p>
+            <strong>Status:</strong>
+            <span class="status-label">${escapeHTML(status)}</span>
+          </p>
 
-        <p>
-          <strong>Address:</strong>
-          ${escapeHTML(order.address)}
-        </p>
+          ${
+            canUpdate
+              ? `
+                <div class="button-row">
+                  <select class="status-select" id="status-${id}">
+                    ${[
+                      "Pending",
+                      "Confirmed",
+                      "Shipped",
+                      "Delivered",
+                      "Cancelled",
+                    ]
+                      .map(
+                        (option) => `
+                        <option value="${option}"
+                          ${normalStatus(status) === normalStatus(option) ? "selected" : ""}>
+                          ${option}
+                        </option>
+                      `,
+                      )
+                      .join("")}
+                  </select>
 
-        <p>
-          <strong>Payment:</strong>
-          ${escapeHTML(order.payment_method)}
-        </p>
+                  <button class="update" onclick="updateStatus(${id})">
+                    Update Status
+                  </button>
+                </div>
+              `
+              : ""
+          }
 
-        <p>
-          <strong>Status:</strong>
-          <span class="status-label">
-            ${escapeHTML(status)}
-          </span>
-        </p>
-
-        ${
-          canUpdate
-            ? `
-
-          <div class="button-row">
-
-            <select class="status-select" id="status-${id}">
-
-              ${["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"]
-                .map(
-                  (option) => `
-
-                <option value="${option}"
-                  ${
-                    normalStatus(status) === normalStatus(option)
-                      ? "selected"
-                      : ""
-                  }>
-                  ${option}
-                </option>
-
-              `,
-                )
-                .join("")}
-
-            </select>
-
-            <button class="update"
-              onclick="updateStatus(${id})">
-              Update Status
-            </button>
-
-          </div>
-
-        `
-            : ""
-        }
-
-      </article>
-
-    `;
+        </article>
+      `;
           })
           .join("");
       }
@@ -850,7 +892,6 @@
         if (!filtered.length) {
           productList.innerHTML =
             '<p class="empty">No matching products found.</p>';
-
           return;
         }
 
@@ -858,49 +899,62 @@
           .map(
             (product) => `
 
-    <article class="item-card">
+    <article class="item-card product-card">
 
-      <h3>${escapeHTML(product.name)}</h3>
+      <div class="product-layout">
 
-      ${
-        product.image
-          ? `
+        <div class="product-photo">
+          ${
+            product.image
+              ? `
+            <img
+              src="${API_BASE_URL}${escapeHTML(product.image)}"
+              alt="${escapeHTML(product.name)}">
+          `
+              : `
+            <div class="no-image">No Image</div>
+          `
+          }
+        </div>
 
-        <img
-          class="product-image"
-          src="${API_BASE_URL}${escapeHTML(product.image)}"
-          alt="${escapeHTML(product.name)}">
+        <div class="product-details">
 
-      `
-          : ""
-      }
+          <h3>${escapeHTML(product.name)}</h3>
 
-      <p>
-        <strong>Price:</strong>
-        ₹${Number(product.price || 0).toFixed(2)}
-      </p>
+          <p>
+            <strong>Price:</strong>
+            ₹${Number(product.price || 0).toFixed(2)}
+          </p>
 
-      <p>
-        <strong>Category:</strong>
-        ${escapeHTML(product.category)}
-      </p>
+          <p>
+            <strong>Category:</strong>
+            ${escapeHTML(product.category)}
+          </p>
 
-      <p>
-        <strong>Stock:</strong>
-        ${Number(product.stock || 0)}
-      </p>
+          <p>
+            <strong>Stock:</strong>
+            ${Number(product.stock || 0)}
+          </p>
 
-      <div class="button-row">
+          <p>
+            ${escapeHTML(product.description || "")}
+          </p>
 
-        <button class="secondary"
-          onclick="editProduct(${Number(product.id)})">
-          Edit
-        </button>
+          <div class="button-row">
 
-        <button class="danger"
-          onclick="deleteProduct(${Number(product.id)})">
-          Delete
-        </button>
+            <button class="secondary"
+              onclick="editProduct(${Number(product.id)})">
+              Edit
+            </button>
+
+            <button class="danger"
+              onclick="deleteProduct(${Number(product.id)})">
+              Delete
+            </button>
+
+          </div>
+
+        </div>
 
       </div>
 

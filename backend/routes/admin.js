@@ -10,19 +10,38 @@ router.get("/orders", verifyToken, adminOnly, (req, res) => {
     const orders = db
       .prepare(
         `
-      SELECT
-        orders.*,
-        users.name AS customer_name,
-        users.email AS customer_email
-      FROM orders
-      JOIN users ON orders.user_id = users.id
-      ORDER BY orders.id DESC
-    `,
+        SELECT
+          orders.*,
+          users.name AS customer_name,
+          users.email AS customer_email
+        FROM orders
+        JOIN users ON orders.user_id = users.id
+        ORDER BY orders.id DESC
+      `,
       )
       .all();
 
-    res.json(orders);
+    const getItems = db.prepare(`
+      SELECT
+        order_items.product_id,
+        order_items.quantity,
+        products.name AS product_name,
+        products.price AS product_price
+      FROM order_items
+      LEFT JOIN products
+        ON order_items.product_id = products.id
+      WHERE order_items.order_id = ?
+    `);
+
+    const ordersWithItems = orders.map((order) => ({
+      ...order,
+      items: getItems.all(order.id),
+    }));
+
+    res.json(ordersWithItems);
   } catch (error) {
+    console.error("Admin orders error:", error);
+
     res.status(500).json({
       message: "Failed to fetch orders",
     });
