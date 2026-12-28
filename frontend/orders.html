@@ -257,7 +257,28 @@
                 Total Amount:
                 ₹${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}
               </p>
+<div class="purchased-products">
+  <h4>Purchased Products:</h4>
 
+  ${
+    Array.isArray(order.items) && order.items.length > 0
+      ? order.items
+          .map((item) => {
+            const quantity = Number(item.quantity) || 0;
+            const price = Number(item.price) || 0;
+
+            return `
+              <p>
+                <strong>${escapeHTML(item.product_name)}</strong>
+                — Quantity: ${quantity}
+                — Price: ₹${price.toFixed(2)}
+              </p>
+            `;
+          })
+          .join("")
+      : "<p>Product details not available.</p>"
+  }
+</div>
               <p>
                 Payment:
                 ${escapeHTML(order.payment_method)}
