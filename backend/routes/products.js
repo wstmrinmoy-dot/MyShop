@@ -193,10 +193,13 @@ router.delete("/:id", verifyToken, adminOnly, (req, res) => {
       .prepare("SELECT id FROM order_items WHERE product_id = ? LIMIT 1")
       .get(productId);
 
+    // Previous orders থাকলে product delete না করে inactive রাখা হবে
     if (orderItem) {
-      return res.status(409).json({
+      db.prepare("UPDATE products SET stock = 0 WHERE id = ?").run(productId);
+
+      return res.json({
         message:
-          "This product cannot be deleted because it exists in previous orders",
+          "Product cannot be permanently deleted because it exists in previous orders. Stock set to 0.",
       });
     }
 
