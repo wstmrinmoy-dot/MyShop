@@ -88,6 +88,30 @@
         text-align: center;
         margin-top: 15px;
       }
+      #orderSummary {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+      }
+
+      #orderSummary h3 {
+        margin-top: 0;
+        color: #087b45;
+      }
+
+      #orderSummary p {
+        margin: 8px 0;
+      }
+
+      #orderSummary .total {
+        font-size: 20px;
+        font-weight: bold;
+        color: #087b45;
+        border-top: 1px solid #ddd;
+        padding-top: 12px;
+      }
 
       a {
         color: #087b45;
@@ -104,7 +128,10 @@
 
     <div class="container">
       <h2>Delivery Details</h2>
-
+      <div id="orderSummary">
+        <h3>Order Summary</h3>
+        <p>Loading order details...</p>
+      </div>
       <form id="checkoutForm">
         <label>Full Delivery Address</label>
         <textarea
@@ -138,6 +165,55 @@
     </div>
 
     <script>
+      async function loadOrderSummary() {
+        const token = localStorage.getItem("myshopToken");
+        const summary = document.getElementById("orderSummary");
+
+        if (!token) {
+          summary.innerHTML = "<p>Please login first.</p>";
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/cart`, {
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not load cart.");
+          }
+
+          if (!data.items || data.items.length === 0) {
+            summary.innerHTML = "<p>Your cart is empty.</p>";
+            return;
+          }
+
+          summary.innerHTML = `
+      <h3>Order Summary</h3>
+      ${data.items
+        .map(
+          (item) => `
+        <p>
+          ${item.name} × ${item.quantity}
+          — ₹${Number(item.subtotal).toFixed(2)}
+        </p>
+      `,
+        )
+        .join("")}
+      <p class="total">
+        Total Amount: ₹${Number(data.total).toFixed(2)}
+      </p>
+    `;
+        } catch (error) {
+          summary.innerHTML = `<p>${error.message}</p>`;
+        }
+      }
+
+      loadOrderSummary();
       const form = document.getElementById("checkoutForm");
 
       form.addEventListener("submit", async function (event) {

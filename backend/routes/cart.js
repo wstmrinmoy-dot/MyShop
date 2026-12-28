@@ -10,27 +10,31 @@ router.get("/", verifyToken, (req, res) => {
     const items = db
       .prepare(
         `
-            SELECT
-                cart_items.id,
-                cart_items.product_id,
-                cart_items.quantity,
-                products.name,
-                products.price,
-                products.image,
-                products.stock
-            FROM cart_items
-            JOIN products ON cart_items.product_id = products.id
-            WHERE cart_items.user_id = ?
+        SELECT
+          cart_items.id,
+          cart_items.product_id,
+          cart_items.quantity,
+          products.name,
+          products.price,
+          products.offer_price,
+          products.image,
+          products.stock
+        FROM cart_items
+        JOIN products ON cart_items.product_id = products.id
+        WHERE cart_items.user_id = ?
         `,
       )
       .all(req.user.id);
 
-    const total = items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0,
-    );
+    const updatedItems = items.map((item) => ({
+      ...item,
+      offerPrice: Number(item.offer_price ?? item.price),
+      subtotal: Number(item.offer_price ?? item.price) * item.quantity,
+    }));
 
-    res.json({ items, total });
+    const total = updatedItems.reduce((sum, item) => sum + item.subtotal, 0);
+
+    res.json({ items: updatedItems, total });
   } catch (error) {
     res.status(500).json({
       message: "Failed to load cart",
@@ -67,8 +71,8 @@ router.post("/add", verifyToken, (req, res) => {
     const existing = db
       .prepare(
         `
-            SELECT quantity FROM cart_items
-            WHERE user_id = ? AND product_id = ?
+        SELECT quantity FROM cart_items
+        WHERE user_id = ? AND product_id = ?
         `,
       )
       .get(req.user.id, product_id);
@@ -83,11 +87,11 @@ router.post("/add", verifyToken, (req, res) => {
 
     db.prepare(
       `
-            INSERT INTO cart_items (user_id, product_id, quantity)
-            VALUES (?, ?, ?)
-            ON CONFLICT(user_id, product_id)
-            DO UPDATE SET quantity = excluded.quantity
-        `,
+      INSERT INTO cart_items (user_id, product_id, quantity)
+      VALUES (?, ?, ?)
+      ON CONFLICT(user_id, product_id)
+      DO UPDATE SET quantity = excluded.quantity
+      `,
     ).run(req.user.id, product_id, newQuantity);
 
     res.json({
@@ -114,10 +118,10 @@ router.put("/:id", verifyToken, (req, res) => {
     const item = db
       .prepare(
         `
-            SELECT cart_items.id, products.stock
-            FROM cart_items
-            JOIN products ON cart_items.product_id = products.id
-            WHERE cart_items.id = ? AND cart_items.user_id = ?
+        SELECT cart_items.id, products.stock
+        FROM cart_items
+        JOIN products ON cart_items.product_id = products.id
+        WHERE cart_items.id = ? AND cart_items.user_id = ?
         `,
       )
       .get(req.params.id, req.user.id);
@@ -136,10 +140,10 @@ router.put("/:id", verifyToken, (req, res) => {
 
     db.prepare(
       `
-            UPDATE cart_items
-            SET quantity = ?
-            WHERE id = ? AND user_id = ?
-        `,
+      UPDATE cart_items
+      SET quantity = ?
+      WHERE id = ? AND user_id = ?
+      `,
     ).run(quantity, req.params.id, req.user.id);
 
     res.json({ message: "Cart updated" });
@@ -156,8 +160,8 @@ router.delete("/:id", verifyToken, (req, res) => {
     const result = db
       .prepare(
         `
-            DELETE FROM cart_items
-            WHERE id = ? AND user_id = ?
+        DELETE FROM cart_items
+        WHERE id = ? AND user_id = ?
         `,
       )
       .run(req.params.id, req.user.id);

@@ -309,8 +309,8 @@
 
             <input
               type="number"
-              id="productPrice"
-              placeholder="Price"
+              id="productOfferPrice"
+              placeholder="Offer Price"
               min="0.01"
               step="0.01"
               required
@@ -560,78 +560,78 @@
             const items = Array.isArray(order.items) ? order.items : [];
 
             return `
-        <article class="item-card">
+              <article class="item-card">
 
-          <h3>Order #${id}</h3>
+                <h3>Order #${id}</h3>
 
-          <p><strong>Customer:</strong> ${escapeHTML(order.customer_name)}</p>
-          <p><strong>Email:</strong> ${escapeHTML(order.customer_email)}</p>
+                <p><strong>Customer:</strong> ${escapeHTML(order.customer_name)}</p>
+                <p><strong>Email:</strong> ${escapeHTML(order.customer_email)}</p>
 
-          <h4>Purchased Products:</h4>
+                <h4>Purchased Products:</h4>
 
-          ${
-            items.length
-              ? `
-                <ul>
-                  ${items
-                    .map(
-                      (item) => `
-                    <li>
-                      <strong>${escapeHTML(item.product_name || "Product unavailable")}</strong>
-                      — Quantity: ${Number(item.quantity || 0)}
-                      — Price: ₹${Number(item.product_price || 0).toFixed(2)}
-                    </li>
-                  `,
-                    )
-                    .join("")}
-                </ul>
-              `
-              : "<p>No product details available.</p>"
-          }
+                ${
+                  items.length
+                    ? `
+                      <ul>
+                        ${items
+                          .map(
+                            (item) => `
+                          <li>
+                            <strong>${escapeHTML(item.product_name || "Product unavailable")}</strong>
+                            — Quantity: ${Number(item.quantity || 0)}
+                            — Price: ₹${Number(item.product_price || 0).toFixed(2)}
+                          </li>
+                        `,
+                          )
+                          .join("")}
+                      </ul>
+                    `
+                    : "<p>No product details available.</p>"
+                }
 
-          <p><strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
-          <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
-          <p><strong>Address:</strong> ${escapeHTML(order.address)}</p>
-          <p><strong>Payment:</strong> ${escapeHTML(order.payment_method)}</p>
+                <p><strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
+                <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
+                <p><strong>Address:</strong> ${escapeHTML(order.address)}</p>
+                <p><strong>Payment:</strong> ${escapeHTML(order.payment_method)}</p>
 
-          <p>
-            <strong>Status:</strong>
-            <span class="status-label">${escapeHTML(status)}</span>
-          </p>
+                <p>
+                  <strong>Status:</strong>
+                  <span class="status-label">${escapeHTML(status)}</span>
+                </p>
 
-          ${
-            canUpdate
-              ? `
-                <div class="button-row">
-                  <select class="status-select" id="status-${id}">
-                    ${[
-                      "Pending",
-                      "Confirmed",
-                      "Shipped",
-                      "Delivered",
-                      "Cancelled",
-                    ]
-                      .map(
-                        (option) => `
-                        <option value="${option}"
-                          ${normalStatus(status) === normalStatus(option) ? "selected" : ""}>
-                          ${option}
-                        </option>
-                      `,
-                      )
-                      .join("")}
-                  </select>
+                ${
+                  canUpdate
+                    ? `
+                      <div class="button-row">
+                        <select class="status-select" id="status-${id}">
+                          ${[
+                            "Pending",
+                            "Confirmed",
+                            "Shipped",
+                            "Delivered",
+                            "Cancelled",
+                          ]
+                            .map(
+                              (option) => `
+                              <option value="${option}"
+                                ${normalStatus(status) === normalStatus(option) ? "selected" : ""}>
+                                ${option}
+                              </option>
+                            `,
+                            )
+                            .join("")}
+                        </select>
 
-                  <button class="update" onclick="updateStatus(${id})">
-                    Update Status
-                  </button>
-                </div>
-              `
-              : ""
-          }
+                        <button class="update" onclick="updateStatus(${id})">
+                          Update Status
+                        </button>
+                      </div>
+                    `
+                    : ""
+                }
 
-        </article>
-      `;
+              </article>
+            `;
           })
           .join("");
       }
@@ -767,18 +767,22 @@
               .value.trim(),
 
             price: Number(document.getElementById("productPrice").value),
-
+            offerPrice: Number(
+              document.getElementById("productOfferPrice").value,
+            ),
             image: "",
 
             category: document.getElementById("productCategory").value,
 
             stock: Number(document.getElementById("productStock").value),
           };
-
           if (
             !product.name ||
             !Number.isFinite(product.price) ||
             product.price <= 0 ||
+            !Number.isFinite(product.offerPrice) ||
+            product.offerPrice <= 0 ||
+            product.offerPrice >= product.price ||
             !Number.isInteger(product.stock) ||
             product.stock < 0
           ) {
@@ -899,68 +903,75 @@
           .map(
             (product) => `
 
-    <article class="item-card product-card">
+          <article class="item-card product-card">
 
-      <div class="product-layout">
+            <div class="product-layout">
 
-        <div class="product-photo">
-          ${
-            product.image
-              ? `
-            <img
-              src="${API_BASE_URL}${escapeHTML(product.image)}"
-              alt="${escapeHTML(product.name)}">
-          `
-              : `
-            <div class="no-image">No Image</div>
-          `
-          }
-        </div>
+              <div class="product-photo">
+                ${
+                  product.image
+                    ? `
+                  <img
+                    src="${API_BASE_URL}${escapeHTML(product.image)}"
+                    alt="${escapeHTML(product.name)}">
+                `
+                    : `
+                  <div class="no-image">No Image</div>
+                `
+                }
+              </div>
 
-        <div class="product-details">
+              <div class="product-details">
 
-          <h3>${escapeHTML(product.name)}</h3>
+                <h3>${escapeHTML(product.name)}</h3>
 
-          <p>
-            <strong>Price:</strong>
-            ₹${Number(product.price || 0).toFixed(2)}
-          </p>
+               <p>
+  <strong>Original Price:</strong>
+  <del>₹${Number(product.price || 0).toFixed(2)}</del>
+</p>
 
-          <p>
-            <strong>Category:</strong>
-            ${escapeHTML(product.category)}
-          </p>
+<p>
+  <strong>Offer Price:</strong>
+  <strong style="color: green;">
+    ₹${Number(product.offer_price || product.price || 0).toFixed(2)}
+  </strong>
+</p>
 
-          <p>
-            <strong>Stock:</strong>
-            ${Number(product.stock || 0)}
-          </p>
+                <p>
+                  <strong>Category:</strong>
+                  ${escapeHTML(product.category)}
+                </p>
 
-          <p>
-            ${escapeHTML(product.description || "")}
-          </p>
+                <p>
+                  <strong>Stock:</strong>
+                  ${Number(product.stock || 0)}
+                </p>
 
-          <div class="button-row">
+                <p>
+                  ${escapeHTML(product.description || "")}
+                </p>
 
-            <button class="secondary"
-              onclick="editProduct(${Number(product.id)})">
-              Edit
-            </button>
+                <div class="button-row">
 
-            <button class="danger"
-              onclick="deleteProduct(${Number(product.id)})">
-              Delete
-            </button>
+                  <button class="secondary"
+                    onclick="editProduct(${Number(product.id)})">
+                    Edit
+                  </button>
 
-          </div>
+                  <button class="danger"
+                    onclick="deleteProduct(${Number(product.id)})">
+                    Delete
+                  </button>
 
-        </div>
+                </div>
 
-      </div>
+              </div>
 
-    </article>
+            </div>
 
-  `,
+          </article>
+
+        `,
           )
           .join("");
       }
@@ -986,12 +997,16 @@
           }
 
           const name = prompt("Product Name:", product.name || "");
-
           if (name === null) return;
 
-          const price = prompt("Product Price:", product.price);
-
+          const price = prompt("Original Price:", product.price);
           if (price === null) return;
+
+          const offerPrice = prompt(
+            "Offer Price:",
+            product.offer_price ?? product.offerPrice ?? product.price,
+          );
+          if (offerPrice === null) return;
 
           const categories = [
             "Grocery",
@@ -1022,18 +1037,19 @@
             alert(
               "Invalid category. Please enter one of the listed categories.",
             );
-
             return;
           }
 
           const stock = prompt("Available Stock:", product.stock ?? 0);
-
           if (stock === null) return;
 
           if (
             !name.trim() ||
             !Number.isFinite(Number(price)) ||
             Number(price) <= 0 ||
+            !Number.isFinite(Number(offerPrice)) ||
+            Number(offerPrice) <= 0 ||
+            Number(offerPrice) >= Number(price) ||
             !Number.isInteger(Number(stock)) ||
             Number(stock) < 0
           ) {
@@ -1045,21 +1061,16 @@
             `${API_BASE_URL}/api/products/${productId}`,
             {
               method: "PUT",
-
               headers: {
                 "Content-Type": "application/json",
                 Authorization: "Bearer " + token,
               },
-
               body: JSON.stringify({
                 ...product,
-
                 name: name.trim(),
-
                 price: Number(price),
-
+                offerPrice: Number(offerPrice),
                 category: category,
-
                 stock: Number(stock),
               }),
             },
@@ -1072,7 +1083,6 @@
           }
 
           alert("Product updated successfully!");
-
           await loadProducts();
         } catch (error) {
           alert(error.message);

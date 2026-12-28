@@ -55,13 +55,18 @@ CREATE TABLE IF NOT EXISTS products (
     name TEXT NOT NULL,
     description TEXT,
     price REAL NOT NULL,
+    offer_price REAL,
     image TEXT,
     category TEXT,
     stock INTEGER DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 `);
+const productColumns = db.prepare("PRAGMA table_info(products)").all();
 
+if (!productColumns.some((column) => column.name === "offer_price")) {
+  db.exec("ALTER TABLE products ADD COLUMN offer_price REAL");
+}
 // Orders Table
 db.exec(`
 CREATE TABLE IF NOT EXISTS orders (

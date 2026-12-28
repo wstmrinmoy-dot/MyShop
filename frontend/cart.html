@@ -91,6 +91,27 @@
         cursor: pointer;
       }
 
+      .original-price {
+        color: #777;
+        font-size: 14px;
+      }
+
+      .offer-price {
+        color: #087b45;
+        font-size: 21px;
+        font-weight: bold;
+      }
+
+      .discount {
+        display: inline-block;
+        background: #e8f5e9;
+        color: #087b45;
+        padding: 5px 8px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+
       .remove {
         background: #dc3545;
         color: white;
@@ -120,6 +141,7 @@
         border-radius: 8px;
       }
     </style>
+
     <script src="config.js"></script>
   </head>
 
@@ -189,41 +211,73 @@
         }
 
         container.innerHTML = data.items
-          .map(
-            (item) => `
-      <div class="cart-item">
+          .map((item) => {
+            const originalPrice = Number(item.price || 0);
+            const offerPrice = Number(
+              item.offerPrice ?? item.offer_price ?? item.price ?? 0,
+            );
 
-        <div class="cart-image">
-          ${
-            item.image
-              ? `<img src="${API_BASE_URL}${escapeHTML(item.image)}"
-                  alt="${escapeHTML(item.name)}">`
-              : "🛍️"
-          }
-        </div>
+            const discount =
+              originalPrice > 0
+                ? Math.round(
+                    ((originalPrice - offerPrice) / originalPrice) * 100,
+                  )
+                : 0;
 
-        <div class="cart-details">
-          <h3>${escapeHTML(item.name)}</h3>
-          <p>Price: ₹${Number(item.price).toFixed(2)}</p>
-        </div>
+            return `
+              <div class="cart-item">
 
-        <div>
-          <label>Quantity:</label>
-          <input type="number"
-            min="1"
-            max="${Number(item.stock)}"
-            value="${Number(item.quantity)}"
-            onchange="updateQuantity(${Number(item.id)}, this.value)">
-        </div>
+                <div class="cart-image">
+                  ${
+                    item.image
+                      ? `<img src="${API_BASE_URL}${escapeHTML(item.image)}"
+                          alt="${escapeHTML(item.name)}">`
+                      : "🛍️"
+                  }
+                </div>
 
-        <button class="remove"
-          onclick="removeItem(${Number(item.id)})">
-          Remove
-        </button>
+                <div class="cart-details">
+                  <h3>${escapeHTML(item.name)}</h3>
 
-      </div>
-    `,
-          )
+                  <p class="original-price">
+                    Original Price:
+                    <del>₹${originalPrice.toFixed(2)}</del>
+                  </p>
+
+                  <p class="offer-price">
+                    ₹${offerPrice.toFixed(2)}
+                  </p>
+
+                  ${
+                    discount > 0
+                      ? `<span class="discount">${discount}% OFF</span>`
+                      : ""
+                  }
+
+                  <p>
+                    Subtotal: ₹${(offerPrice * Number(item.quantity)).toFixed(2)}
+                  </p>
+                </div>
+
+                <div>
+                  <label>Quantity:</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="${Number(item.stock)}"
+                    value="${Number(item.quantity)}"
+                    onchange="updateQuantity(${Number(item.id)}, this.value)"
+                  >
+                </div>
+
+                <button class="remove"
+                  onclick="removeItem(${Number(item.id)})">
+                  Remove
+                </button>
+
+              </div>
+            `;
+          })
           .join("");
 
         document.getElementById("total").textContent = Number(

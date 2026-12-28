@@ -28,16 +28,17 @@ router.post("/place", verifyToken, (req, res) => {
     const cart = db
       .prepare(
         `
-      SELECT
-        cart_items.product_id,
-        cart_items.quantity,
-        products.name,
-        products.price,
-        products.stock
-      FROM cart_items
-      JOIN products ON cart_items.product_id = products.id
-      WHERE cart_items.user_id = ?
-    `,
+        SELECT
+          cart_items.product_id,
+          cart_items.quantity,
+          products.name,
+          products.price,
+          products.offer_price,
+          products.stock
+        FROM cart_items
+        JOIN products ON cart_items.product_id = products.id
+        WHERE cart_items.user_id = ?
+        `,
       )
       .all(req.user.id);
 
@@ -47,7 +48,9 @@ router.post("/place", verifyToken, (req, res) => {
 
     let total = 0;
 
-    for (const item of cart) {
+    const orderItems = cart.map((item) => {
+      const offerPrice = Number(item.offer_price ?? item.price);
+
       if (
         !Number.isInteger(item.quantity) ||
         item.quantity < 1 ||
@@ -56,16 +59,30 @@ router.post("/place", verifyToken, (req, res) => {
         throw new Error("Insufficient stock for " + item.name);
       }
 
-      total += item.price * item.quantity;
-    }
+      if (
+        !Number.isFinite(offerPrice) ||
+        offerPrice <= 0 ||
+        offerPrice > item.price
+      ) {
+        throw new Error("Invalid offer price for " + item.name);
+      }
+
+      total += offerPrice * item.quantity;
+
+      return {
+        product_id: item.product_id,
+        quantity: item.quantity,
+        price: offerPrice,
+      };
+    });
 
     const orderResult = db
       .prepare(
         `
-      INSERT INTO orders
-      (user_id, total_amount, address, phone, payment_method)
-      VALUES (?, ?, ?, ?, 'COD')
-    `,
+        INSERT INTO orders
+        (user_id, total_amount, address, phone, payment_method)
+        VALUES (?, ?, ?, ?, 'COD')
+        `,
       )
       .run(req.user.id, total, address.trim(), phone.trim());
 
@@ -83,7 +100,7 @@ router.post("/place", verifyToken, (req, res) => {
       WHERE id = ? AND stock >= ?
     `);
 
-    for (const item of cart) {
+    for (const item of orderItems) {
       insertItem.run(orderId, item.product_id, item.quantity, item.price);
 
       const result = updateStock.run(
@@ -99,8 +116,9 @@ router.post("/place", verifyToken, (req, res) => {
 
     db.prepare(
       `
-      DELETE FROM cart_items WHERE user_id = ?
-    `,
+      DELETE FROM cart_items
+      WHERE user_id = ?
+      `,
     ).run(req.user.id);
 
     db.exec("COMMIT");
@@ -129,11 +147,11 @@ router.get("/my-orders", verifyToken, (req, res) => {
     const orders = db
       .prepare(
         `
-      SELECT *
-      FROM orders
-      WHERE user_id = ?
-      ORDER BY id DESC
-    `,
+        SELECT *
+        FROM orders
+        WHERE user_id = ?
+        ORDER BY id DESC
+        `,
       )
       .all(req.user.id);
 
@@ -156,24 +174,28 @@ function cancelOrder(orderId, userId = null) {
       order = db
         .prepare(
           `
-        SELECT * FROM orders
-        WHERE id = ? AND user_id = ?
-      `,
+          SELECT * FROM orders
+          WHERE id = ? AND user_id = ?
+          `,
         )
         .get(orderId, userId);
     } else {
       order = db
         .prepare(
           `
-        SELECT * FROM orders WHERE id = ?
-      `,
+          SELECT * FROM orders
+          WHERE id = ?
+          `,
         )
         .get(orderId);
     }
 
     if (!order) {
       db.exec("ROLLBACK");
-      return { success: false, message: "Order not found" };
+      return {
+        success: false,
+        message: "Order not found",
+      };
     }
 
     if (order.status !== "Pending") {
@@ -187,20 +209,20 @@ function cancelOrder(orderId, userId = null) {
     const items = db
       .prepare(
         `
-      SELECT product_id, quantity
-      FROM order_items
-      WHERE order_id = ?
-    `,
+        SELECT product_id, quantity
+        FROM order_items
+        WHERE order_id = ?
+        `,
       )
       .all(order.id);
 
     const result = db
       .prepare(
         `
-      UPDATE orders
-      SET status = 'Cancelled'
-      WHERE id = ? AND status = 'Pending'
-    `,
+        UPDATE orders
+        SET status = 'Cancelled'
+        WHERE id = ? AND status = 'Pending'
+        `,
       )
       .run(order.id);
 
@@ -275,10 +297,10 @@ router.get("/:id", verifyToken, (req, res) => {
     const order = db
       .prepare(
         `
-      SELECT *
-      FROM orders
-      WHERE id = ? AND user_id = ?
-    `,
+        SELECT *
+        FROM orders
+        WHERE id = ? AND user_id = ?
+        `,
       )
       .get(orderId, req.user.id);
 
@@ -291,17 +313,17 @@ router.get("/:id", verifyToken, (req, res) => {
     const items = db
       .prepare(
         `
-      SELECT
-        order_items.product_id,
-        order_items.quantity,
-        order_items.price,
-        products.name,
-        products.image
-      FROM order_items
-      JOIN products
-      ON order_items.product_id = products.id
-      WHERE order_items.order_id = ?
-    `,
+        SELECT
+          order_items.product_id,
+          order_items.quantity,
+          order_items.price,
+          products.name,
+          products.image
+        FROM order_items
+        JOIN products
+        ON order_items.product_id = products.id
+        WHERE order_items.order_id = ?
+        `,
       )
       .all(order.id);
 

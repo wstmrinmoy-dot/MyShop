@@ -43,8 +43,25 @@ router.get("/:id", (req, res) => {
 // নতুন Product যোগ করা
 router.post("/", verifyToken, adminOnly, (req, res) => {
   try {
-    const { name, description, price, image, category, stock } = req.body;
+    const { name, description, price, offerPrice, image, category, stock } =
+      req.body;
+
+    const priceValue = Number(price);
+    const offerPriceValue = Number(offerPrice);
     const stockValue = Number(stock ?? 0);
+
+    if (
+      !name ||
+      !Number.isFinite(priceValue) ||
+      priceValue <= 0 ||
+      !Number.isFinite(offerPriceValue) ||
+      offerPriceValue <= 0 ||
+      offerPriceValue >= priceValue
+    ) {
+      return res.status(400).json({
+        message: "Valid product name, price and offer price are required",
+      });
+    }
 
     if (!Number.isInteger(stockValue) || stockValue < 0) {
       return res.status(400).json({
@@ -52,29 +69,19 @@ router.post("/", verifyToken, adminOnly, (req, res) => {
       });
     }
 
-    if (
-      !name ||
-      price === undefined ||
-      Number(price) <= 0 ||
-      !Number.isFinite(Number(price))
-    ) {
-      return res.status(400).json({
-        message: "Valid product name and price are required",
-      });
-    }
-
     const result = db
       .prepare(
         `
-            INSERT INTO products
-            (name, description, price, image, category, stock)
-            VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO products
+        (name, description, price, offer_price, image, category, stock)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         `,
       )
       .run(
         name,
         description || "",
-        Number(price),
+        priceValue,
+        offerPriceValue,
         image || "",
         category || "",
         stockValue,
@@ -90,38 +97,57 @@ router.post("/", verifyToken, adminOnly, (req, res) => {
     });
   }
 });
-
 // Product Update
 router.put("/:id", verifyToken, adminOnly, (req, res) => {
   try {
-    const { name, description, price, image, category, stock } = req.body;
+    const { name, description, price, offerPrice, image, category, stock } =
+      req.body;
 
-    if (!name || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+    const priceValue = Number(price);
+    const offerPriceValue = Number(offerPrice);
+    const stockValue = Number(stock);
+
+    if (
+      !name ||
+      !Number.isFinite(priceValue) ||
+      priceValue <= 0 ||
+      !Number.isFinite(offerPriceValue) ||
+      offerPriceValue <= 0 ||
+      offerPriceValue >= priceValue
+    ) {
       return res.status(400).json({
-        message: "Valid product name and price are required",
+        message: "Valid product name, price and offer price are required",
+      });
+    }
+
+    if (!Number.isInteger(stockValue) || stockValue < 0) {
+      return res.status(400).json({
+        message: "Stock must be a non-negative whole number",
       });
     }
 
     const result = db
       .prepare(
         `
-            UPDATE products
-            SET name = ?,
-                description = ?,
-                price = ?,
-                image = ?,
-                category = ?,
-                stock = ?
-            WHERE id = ?
+        UPDATE products
+        SET name = ?,
+            description = ?,
+            price = ?,
+            offer_price = ?,
+            image = ?,
+            category = ?,
+            stock = ?
+        WHERE id = ?
         `,
       )
       .run(
         name,
         description || "",
-        Number(price),
+        priceValue,
+        offerPriceValue,
         image || "",
         category || "",
-        Number(stock) || 0,
+        stockValue,
         req.params.id,
       );
 
