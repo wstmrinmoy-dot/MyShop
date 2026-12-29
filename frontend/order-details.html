@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -84,7 +84,7 @@
         <p id="message">Loading order details...</p>
       </div>
 
-      <a href="orders.html">← Back to My Orders</a>
+      <a href="orders.html">â† Back to My Orders</a>
     </div>
 
     <script>
@@ -126,7 +126,7 @@
           orderDetails.innerHTML = `
                     <div class="card">
                         <h3>Order #${Number(order.id)}</h3>
-                        <p><strong>Total:</strong> ₹${Number(order.total_amount).toFixed(2)}</p>
+                        <p><strong>Total:</strong> â‚¹${Number(order.total_amount).toFixed(2)}</p>
                         <p><strong>Payment:</strong> ${escapeHTML(order.payment_method)}</p>
                         <p><strong>Status:</strong>
                             <span class="status">${escapeHTML(order.status)}</span>
@@ -145,7 +145,7 @@
                             <div class="item">
                                 <h4>${escapeHTML(item.name)}</h4>
                                 <p>Quantity: ${Number(item.quantity)}</p>
-                                <p>Price: ₹${Number(item.price).toFixed(2)}</p>
+                                <p>Price: â‚¹${Number(item.price).toFixed(2)}</p>
                             </div>
                         `,
                           )
@@ -174,5 +174,7 @@
 
       loadOrderDetails();
     </script>
-  </body>
+    <script src="pull-to-refresh.js"></script>
+</body>
 </html>
+

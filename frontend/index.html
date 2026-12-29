@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -41,7 +41,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        gap: 18px;
+        gap: 28px;
         white-space: nowrap;
       }
 
@@ -489,7 +489,7 @@
         <a href="customer-dashboard.html" id="profileLink">Profile</a>
         <a href="login.html" id="loginLink">Login</a>
         <a href="register.html" id="registerLink">Register</a>
-        <a href="cart.html">🛒 Cart</a>
+        <a href="cart.html">ðŸ›’ Cart</a>
       </nav>
     </header>
 
@@ -506,7 +506,7 @@
           class="download-apk-btn"
           target="_blank"
         >
-          📲 Download APK
+          ðŸ“² Download APK
         </a>
       </div>
     </div>
@@ -529,39 +529,39 @@
 
       <div class="categories">
         <div class="category" onclick="filterCategory('Grocery')">
-          🛒 Grocery
+          ðŸ›’ Grocery
         </div>
 
         <div class="category" onclick="filterCategory('Cosmetic')">
-          💄 Cosmetic
+          ðŸ’„ Cosmetic
         </div>
 
         <div class="category" onclick="filterCategory('Electronic')">
-          📱 Electronic
+          ðŸ“± Electronic
         </div>
 
         <div class="category" onclick="filterCategory('Sanitary')">
-          🚿 Sanitary
+          ðŸš¿ Sanitary
         </div>
 
         <div class="category" onclick="filterCategory('Fashion')">
-          👕 Fashion
+          ðŸ‘• Fashion
         </div>
 
-        <div class="category" onclick="filterCategory('Shoes')">👟 Shoes</div>
+        <div class="category" onclick="filterCategory('Shoes')">ðŸ‘Ÿ Shoes</div>
 
         <div class="category" onclick="filterCategory('Education')">
-          📚 Education
+          ðŸ“š Education
         </div>
 
         <div class="category" onclick="filterCategory('Medicine')">
-          💊 Medicine
+          ðŸ’Š Medicine
         </div>
 
-        <div class="category" onclick="filterCategory('Gift')">🎁 Gift</div>
+        <div class="category" onclick="filterCategory('Gift')">ðŸŽ Gift</div>
 
         <div class="category" onclick="filterCategory('Vegetable')">
-          🥦 Vegetable
+          ðŸ¥¦ Vegetable
         </div>
       </div>
     </section>
@@ -577,7 +577,7 @@
 
     <!-- FOOTER -->
     <footer>
-      <p>© 2026 MyShop. All Rights Reserved.</p>
+      <p>Â© 2026 MyShop. All Rights Reserved.</p>
       <p>Payment Method: Cash on Delivery</p>
     </footer>
 
@@ -650,7 +650,7 @@
                       src="${API_BASE_URL}${escapeHTML(product.image)}"
                       alt="${escapeHTML(product.name)}"
                     >`
-                  : "🛍️"
+                  : "ðŸ›ï¸"
               }
             </div>
 
@@ -659,11 +659,11 @@
               <h3>${escapeHTML(product.name)}</h3>
 
               <p class="original-price">
-  Original Price: <del>₹${Number(product.price || 0).toFixed(2)}</del>
+  Original Price: <del>â‚¹${Number(product.price || 0).toFixed(2)}</del>
 </p>
 
 <p class="offer-price">
-  ₹${Number(product.offer_price ?? product.price ?? 0).toFixed(2)}
+  â‚¹${Number(product.offer_price ?? product.price ?? 0).toFixed(2)}
 </p>
 
 ${
@@ -827,5 +827,6 @@ ${
         document.querySelector(".download-app").style.display = "none";
       }
     </script>
+    <script src="pull-to-refresh.js"></script>
   </body>
 </html>

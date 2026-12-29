@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -143,7 +143,7 @@
     </div>
 
     <script>
-      // HTML নিরাপদে দেখানোর function
+      // HTML à¦¨à¦¿à¦°à¦¾à¦ªà¦¦à§‡ à¦¦à§‡à¦–à¦¾à¦¨à§‹à¦° function
       function escapeHTML(value) {
         return String(value ?? "").replace(
           /[&<>"']/g,
@@ -158,7 +158,7 @@
         );
       }
 
-      // API থেকে JSON response পড়া
+      // API à¦¥à§‡à¦•à§‡ JSON response à¦ªà¦¡à¦¼à¦¾
       async function readResponse(response) {
         const responseText = await response.text();
 
@@ -179,7 +179,7 @@
         return data;
       }
 
-      // সব Orders দেখানো
+      // à¦¸à¦¬ Orders à¦¦à§‡à¦–à¦¾à¦¨à§‹
       async function loadOrders() {
         const token = localStorage.getItem("myshopToken");
         const orderList = document.getElementById("orderList");
@@ -240,7 +240,7 @@
               currentIndex >= 0 && index <= currentIndex ? "active" : ""
             }">
               <div class="circle">
-                ${currentIndex >= 0 && index <= currentIndex ? "✓" : index + 1}
+                ${currentIndex >= 0 && index <= currentIndex ? "âœ“" : index + 1}
               </div>
               ${step}
             </div>
@@ -255,7 +255,7 @@
 
               <p>
                 Total Amount:
-                ₹${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}
+                â‚¹${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}
               </p>
 <div class="purchased-products">
   <h4>Purchased Products:</h4>
@@ -270,8 +270,8 @@
             return `
               <p>
                 <strong>${escapeHTML(item.product_name)}</strong>
-                — Quantity: ${quantity}
-                — Price: ₹${price.toFixed(2)}
+                â€” Quantity: ${quantity}
+                â€” Price: â‚¹${price.toFixed(2)}
               </p>
             `;
           })
@@ -337,7 +337,7 @@
         }
       }
 
-      // Order Cancel করা
+      // Order Cancel à¦•à¦°à¦¾
       async function cancelOrder(orderId) {
         const confirmCancel = confirm(
           "Are you sure you want to cancel this order?",
@@ -373,8 +373,10 @@
         }
       }
 
-      // Page Load হলে Orders দেখানো
+      // Page Load à¦¹à¦²à§‡ Orders à¦¦à§‡à¦–à¦¾à¦¨à§‹
       loadOrders();
     </script>
-  </body>
+    <script src="pull-to-refresh.js"></script>
+</body>
 </html>
+

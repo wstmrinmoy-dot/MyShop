@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -160,7 +160,7 @@
 
       <div class="summary">
         <h2>Cart Summary</h2>
-        <h3>Total: ₹<span id="total">0.00</span></h3>
+        <h3>Total: â‚¹<span id="total">0.00</span></h3>
         <a href="checkout.html" class="checkout">Proceed to Checkout</a>
       </div>
     </div>
@@ -232,7 +232,7 @@
                     item.image
                       ? `<img src="${API_BASE_URL}${escapeHTML(item.image)}"
                           alt="${escapeHTML(item.name)}">`
-                      : "🛍️"
+                      : "ðŸ›ï¸"
                   }
                 </div>
 
@@ -241,11 +241,11 @@
 
                   <p class="original-price">
                     Original Price:
-                    <del>₹${originalPrice.toFixed(2)}</del>
+                    <del>â‚¹${originalPrice.toFixed(2)}</del>
                   </p>
 
                   <p class="offer-price">
-                    ₹${offerPrice.toFixed(2)}
+                    â‚¹${offerPrice.toFixed(2)}
                   </p>
 
                   ${
@@ -255,7 +255,7 @@
                   }
 
                   <p>
-                    Subtotal: ₹${(offerPrice * Number(item.quantity)).toFixed(2)}
+                    Subtotal: â‚¹${(offerPrice * Number(item.quantity)).toFixed(2)}
                   </p>
                 </div>
 
@@ -336,5 +336,7 @@
 
       loadCart();
     </script>
-  </body>
+    <script src="pull-to-refresh.js"></script>
+</body>
 </html>
+

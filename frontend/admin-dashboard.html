@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -328,16 +328,16 @@
 
             <select id="productCategory" required>
               <option value="">Select Category</option>
-              <option value="Grocery">🛒 Grocery</option>
-              <option value="Cosmetic">💄 Cosmetic</option>
-              <option value="Electronic">📱 Electronic</option>
-              <option value="Sanitary">🚿 Sanitary</option>
-              <option value="Fashion">👕 Fashion</option>
-              <option value="Shoes">👟 Shoes</option>
-              <option value="Education">📚 Education</option>
-              <option value="Medicine">💊 Medicine</option>
-              <option value="Gift">🎁 Gift</option>
-              <option value="Vegetable">🥦 Vegetable</option>
+              <option value="Grocery">ðŸ›’ Grocery</option>
+              <option value="Cosmetic">ðŸ’„ Cosmetic</option>
+              <option value="Electronic">ðŸ“± Electronic</option>
+              <option value="Sanitary">ðŸš¿ Sanitary</option>
+              <option value="Fashion">ðŸ‘• Fashion</option>
+              <option value="Shoes">ðŸ‘Ÿ Shoes</option>
+              <option value="Education">ðŸ“š Education</option>
+              <option value="Medicine">ðŸ’Š Medicine</option>
+              <option value="Gift">ðŸŽ Gift</option>
+              <option value="Vegetable">ðŸ¥¦ Vegetable</option>
             </select>
 
             <input
@@ -399,7 +399,7 @@
       <!-- ORDER HISTORY -->
 
       <section class="panel" id="order-history">
-        <h2>4. Order History — Delivered Orders</h2>
+        <h2>4. Order History â€” Delivered Orders</h2>
 
         <p class="count">Orders marked Delivered will appear here.</p>
 
@@ -586,8 +586,8 @@
                             (item) => `
                           <li>
                             <strong>${escapeHTML(item.product_name || "Product unavailable")}</strong>
-                            — Quantity: ${Number(item.quantity || 0)}
-                            — Price: ₹${Number(item.product_price || 0).toFixed(2)}
+                            â€” Quantity: ${Number(item.quantity || 0)}
+                            â€” Price: â‚¹${Number(item.product_price || 0).toFixed(2)}
                           </li>
                         `,
                           )
@@ -597,7 +597,7 @@
                     : "<p>No product details available.</p>"
                 }
 
-                <p><strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
+                <p><strong>Total:</strong> â‚¹${Number(order.total_amount || 0).toFixed(2)}</p>
                 <p><strong>Phone:</strong> ${escapeHTML(order.phone)}</p>
                 <p><strong>Address:</strong> ${escapeHTML(order.address)}</p>
                 <p><strong>Payment:</strong> ${escapeHTML(order.payment_method)}</p>
@@ -935,13 +935,13 @@
 
                <p>
   <strong>Original Price:</strong>
-  <del>₹${Number(product.price || 0).toFixed(2)}</del>
+  <del>â‚¹${Number(product.price || 0).toFixed(2)}</del>
 </p>
 
 <p>
   <strong>Offer Price:</strong>
   <strong style="color: green;">
-    ₹${Number(product.offer_price || product.price || 0).toFixed(2)}
+    â‚¹${Number(product.offer_price || product.price || 0).toFixed(2)}
   </strong>
 </p>
 
@@ -1143,5 +1143,7 @@
       loadProducts();
       loadOrders();
     </script>
-  </body>
+    <script src="pull-to-refresh.js"></script>
+</body>
 </html>
+
