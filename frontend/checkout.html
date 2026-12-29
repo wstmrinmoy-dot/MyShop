@@ -88,6 +88,7 @@
         text-align: center;
         margin-top: 15px;
       }
+
       #orderSummary {
         background: #f8f9fa;
         border: 1px solid #ddd;
@@ -101,8 +102,39 @@
         color: #087b45;
       }
 
-      #orderSummary p {
-        margin: 8px 0;
+      .cart-item {
+        border-bottom: 1px solid #ddd;
+        padding: 12px 0;
+      }
+
+      .item-name {
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      .quantity-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .quantity-row button {
+        width: 38px;
+        height: 36px;
+        padding: 0;
+        font-size: 20px;
+        border-radius: 5px;
+      }
+
+      .quantity-row span {
+        font-weight: bold;
+        min-width: 20px;
+        text-align: center;
+      }
+
+      .subtotal {
+        margin-top: 8px;
       }
 
       #orderSummary .total {
@@ -118,6 +150,7 @@
         text-decoration: none;
       }
     </style>
+
     <script src="config.js"></script>
   </head>
 
@@ -128,12 +161,15 @@
 
     <div class="container">
       <h2>Delivery Details</h2>
+
       <div id="orderSummary">
         <h3>Order Summary</h3>
         <p>Loading order details...</p>
       </div>
+
       <form id="checkoutForm">
         <label>Full Delivery Address</label>
+
         <textarea
           id="address"
           placeholder="Enter your full address"
@@ -141,6 +177,7 @@
         ></textarea>
 
         <label>Phone Number</label>
+
         <input
           type="tel"
           id="phone"
@@ -156,7 +193,7 @@
           <p>You will pay when your order is delivered.</p>
         </div>
 
-        <button type="submit" id="orderButton">Place Order</button>
+        <button type="submit" id="orderButton" disabled>Place Order</button>
       </form>
 
       <p id="message"></p>
@@ -165,12 +202,36 @@
     </div>
 
     <script>
+      const summary = document.getElementById("orderSummary");
+      const form = document.getElementById("checkoutForm");
+      const orderButton = document.getElementById("orderButton");
+      const message = document.getElementById("message");
+
+      let cartHasItems = false;
+      let cartLoading = false;
+      let updatingQuantity = false;
+      let placingOrder = false;
+
+      function getToken() {
+        return localStorage.getItem("myshopToken");
+      }
+
+      function updateOrderButton() {
+        orderButton.disabled =
+          !cartHasItems || cartLoading || updatingQuantity || placingOrder;
+      }
+
       async function loadOrderSummary() {
-        const token = localStorage.getItem("myshopToken");
-        const summary = document.getElementById("orderSummary");
+        const token = getToken();
+
+        cartLoading = true;
+        updateOrderButton();
 
         if (!token) {
           summary.innerHTML = "<p>Please login first.</p>";
+          cartHasItems = false;
+          cartLoading = false;
+          updateOrderButton();
           return;
         }
 
@@ -188,40 +249,125 @@
           }
 
           if (!data.items || data.items.length === 0) {
-            summary.innerHTML = "<p>Your cart is empty.</p>";
+            summary.innerHTML =
+              "<h3>Order Summary</h3><p>Your cart is empty.</p>";
+            cartHasItems = false;
             return;
           }
 
+          cartHasItems = true;
+
           summary.innerHTML = `
-      <h3>Order Summary</h3>
-      ${data.items
-        .map(
-          (item) => `
-        <p>
-          ${item.name} × ${item.quantity}
-          — ₹${Number(item.subtotal).toFixed(2)}
-        </p>
-      `,
-        )
-        .join("")}
-      <p class="total">
-        Total Amount: ₹${Number(data.total).toFixed(2)}
-      </p>
-    `;
+            <h3>Order Summary</h3>
+
+            ${data.items
+              .map(
+                (item) => `
+                  <div class="cart-item">
+                    <div class="item-name">${item.name}</div>
+
+                    <div>
+                      Price: ₹${Number(item.offerPrice).toFixed(2)}
+                    </div>
+
+                    <div class="quantity-row">
+                      <button
+                        type="button"
+                        data-action="decrease"
+                        data-id="${item.id}"
+                        data-quantity="${item.quantity - 1}"
+                        ${item.quantity <= 1 ? "disabled" : ""}
+                      >−</button>
+
+                      <span>${item.quantity}</span>
+
+                      <button
+                        type="button"
+                        data-action="increase"
+                        data-id="${item.id}"
+                        data-quantity="${item.quantity + 1}"
+                        ${item.quantity >= item.stock ? "disabled" : ""}
+                      >+</button>
+                    </div>
+
+                    <div class="subtotal">
+                      Subtotal: ₹${Number(item.subtotal).toFixed(2)}
+                    </div>
+                  </div>
+                `,
+              )
+              .join("")}
+
+            <p class="total">
+              Total Amount: ₹${Number(data.total).toFixed(2)}
+            </p>
+          `;
         } catch (error) {
           summary.innerHTML = `<p>${error.message}</p>`;
+          cartHasItems = false;
+        } finally {
+          cartLoading = false;
+          updateOrderButton();
         }
       }
 
+      async function changeQuantity(itemId, newQuantity) {
+        if (updatingQuantity || placingOrder) return;
+
+        const token = getToken();
+
+        updatingQuantity = true;
+        updateOrderButton();
+        message.textContent = "Updating quantity...";
+        message.style.color = "#087b45";
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/cart/${itemId}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + token,
+            },
+            body: JSON.stringify({
+              quantity: Number(newQuantity),
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Could not update quantity.");
+          }
+
+          message.textContent = "";
+          await loadOrderSummary();
+        } catch (error) {
+          message.style.color = "red";
+          message.textContent = error.message;
+        } finally {
+          updatingQuantity = false;
+          updateOrderButton();
+        }
+      }
+
+      summary.addEventListener("click", function (event) {
+        const button = event.target.closest("button[data-action]");
+
+        if (!button || button.disabled) return;
+
+        changeQuantity(button.dataset.id, Number(button.dataset.quantity));
+      });
+
       loadOrderSummary();
-      const form = document.getElementById("checkoutForm");
 
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        const token = localStorage.getItem("myshopToken");
-        const message = document.getElementById("message");
-        const button = document.getElementById("orderButton");
+        if (!cartHasItems || cartLoading || updatingQuantity || placingOrder) {
+          return;
+        }
+
+        const token = getToken();
 
         if (!token) {
           message.style.color = "red";
@@ -232,7 +378,10 @@
         const address = document.getElementById("address").value.trim();
         const phone = document.getElementById("phone").value.trim();
 
-        button.disabled = true;
+        placingOrder = true;
+        updateOrderButton();
+
+        message.style.color = "#087b45";
         message.textContent = "Placing your order...";
 
         try {
@@ -242,7 +391,10 @@
               "Content-Type": "application/json",
               Authorization: "Bearer " + token,
             },
-            body: JSON.stringify({ address, phone }),
+            body: JSON.stringify({
+              address,
+              phone,
+            }),
           });
 
           const data = await response.json();
@@ -255,6 +407,7 @@
           message.textContent =
             "Order placed successfully! Order ID: " + data.orderId;
 
+          cartHasItems = false;
           form.reset();
 
           setTimeout(() => {
@@ -263,7 +416,9 @@
         } catch (error) {
           message.style.color = "red";
           message.textContent = error.message;
-          button.disabled = false;
+          placingOrder = false;
+          updateOrderButton();
+          await loadOrderSummary();
         }
       });
     </script>

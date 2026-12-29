@@ -72,6 +72,8 @@ products.stock
 
       return {
         product_id: item.product_id,
+        product_name: item.name,
+        product_image: item.image,
         quantity: item.quantity,
         price: offerPrice,
       };
