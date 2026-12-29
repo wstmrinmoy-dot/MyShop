@@ -819,12 +819,12 @@ ${
       loadProducts();
     </script>
     <script>
-      const isAndroidApp =
-        window.location.protocol === "capacitor:" ||
-        window.location.protocol === "file:";
+      const isAndroidApp = window.location.hostname === "localhost";
 
-      if (isAndroidApp) {
-        document.querySelector(".download-app").style.display = "none";
+      const downloadSection = document.querySelector(".download-app");
+
+      if (isAndroidApp && downloadSection) {
+        downloadSection.style.display = "none";
       }
     </script>
     <script src="pull-to-refresh.js"></script>
