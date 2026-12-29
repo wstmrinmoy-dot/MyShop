@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -267,7 +267,7 @@
                     <div class="item-name">${item.name}</div>
 
                     <div>
-                      Price: â‚¹${Number(item.offerPrice).toFixed(2)}
+                      Price: ₹${Number(item.offerPrice).toFixed(2)}
                     </div>
 
                     <div class="quantity-row">
@@ -291,7 +291,7 @@
                     </div>
 
                     <div class="subtotal">
-                      Subtotal: â‚¹${Number(item.subtotal).toFixed(2)}
+                      Subtotal: ₹${Number(item.subtotal).toFixed(2)}
                     </div>
                   </div>
                 `,
@@ -299,7 +299,7 @@
               .join("")}
 
             <p class="total">
-              Total Amount: â‚¹${Number(data.total).toFixed(2)}
+              Total Amount: ₹${Number(data.total).toFixed(2)}
             </p>
           `;
         } catch (error) {

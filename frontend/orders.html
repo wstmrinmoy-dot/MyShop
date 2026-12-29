@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -255,7 +255,7 @@
 
               <p>
                 Total Amount:
-                â‚¹${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}
+                ₹${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}
               </p>
 <div class="purchased-products">
   <h4>Purchased Products:</h4>
@@ -270,8 +270,8 @@
             return `
               <p>
                 <strong>${escapeHTML(item.product_name)}</strong>
-                â€” Quantity: ${quantity}
-                â€” Price: â‚¹${price.toFixed(2)}
+                — Quantity: ${quantity}
+                — Price: ₹${price.toFixed(2)}
               </p>
             `;
           })

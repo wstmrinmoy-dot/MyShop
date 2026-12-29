@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -659,11 +659,11 @@
               <h3>${escapeHTML(product.name)}</h3>
 
               <p class="original-price">
-  Original Price: <del>â‚¹${Number(product.price || 0).toFixed(2)}</del>
+  Original Price: <del>₹${Number(product.price || 0).toFixed(2)}</del>
 </p>
 
 <p class="offer-price">
-  â‚¹${Number(product.offer_price ?? product.price ?? 0).toFixed(2)}
+  ₹${Number(product.offer_price ?? product.price ?? 0).toFixed(2)}
 </p>
 
 ${
