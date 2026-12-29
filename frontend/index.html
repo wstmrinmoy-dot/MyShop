@@ -804,7 +804,18 @@ ${
 
         imageWindow.document.close();
       }
+      // Android Back Button
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        const { App } = window.Capacitor.Plugins;
 
+        App.addListener("backButton", ({ canGoBack }) => {
+          if (canGoBack) {
+            window.history.back();
+          } else {
+            App.exitApp();
+          }
+        });
+      }
       loadProducts();
     </script>
     <script>
